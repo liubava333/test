@@ -145,7 +145,7 @@ export const useReportStore = defineStore('report', () => {
     };
 
     const trackProgress = async(generateReportId) => {
-        // Подключаемся к приватному каналу Reverb
+        // Подключаемся к публічному каналу Reverb
         window.Echo.channel(`reports.${generateReportId}`)
             .listen('.report.status', (data) => {
                 reportProgress.value = data.progress;
@@ -174,10 +174,8 @@ export const useReportStore = defineStore('report', () => {
     const parseReportId = ref(null);
     const progress = ref(0);
     const parsedData = ref([]);
-    let pollingTimeoutId = null; // Таймер теперь живет прямо внутри компонента!
-    let isPollingActive = false; // Флаг, чтобы таймауты не плодились
     const fileExtension = ref(null);
-//------------
+
     // 1. Только загружаем файл и сохраняем ID
     async function parseData(fileObject) {
         fileParsingStatus.value = 'processing';
@@ -187,6 +185,7 @@ export const useReportStore = defineStore('report', () => {
 
         // Запоминаем расширение (приводим к нижнему регистру: csv, json)
         fileExtension.value = fileObject.name.split('.').pop().toLowerCase();
+        // pop() удаляет последний элемент из массива и возвращает его в качестве результата.
         try {
             const formData = new FormData();
             formData.append('uploaded_file', fileObject);
@@ -195,10 +194,12 @@ export const useReportStore = defineStore('report', () => {
                 headers: { 'Content-Type': 'multipart/form-data' }
             }); // вертаєм report_id
             if (response.data && response.data.report_id) {
+                progress.value = response.data.progress || 0;
+                fileParsingStatus.value = response.data.status || 'pending';
+                await trackParseProgress(response.data.report_id);
                 parseReportId.value = response.data.report_id;
                 return true; // Говорим компоненту, что загрузка успешна
             }
-
             fileParsingStatus.value = 'error';
             return false;
         } catch (error) {
@@ -207,90 +208,35 @@ export const useReportStore = defineStore('report', () => {
             return false;
         }
     }
-    function startPolling() {
-        isPollingActive = true;
-        // Вызываем функцию один раз, дальше она будет перезапускать себя сама
-        runPollingTick();
-    }
+    const trackParseProgress = async(generateReportId) => {
+        // Подключаемся к публічному каналу Reverb
+        window.Echo.channel(`reports.${generateReportId}`)
+            .listen('.report.status', (data) => {
+                progress.value = data.progress;
+                // Как только сервер пришлет событие — этот код мгновенно сработает!
+                fileParsingStatus.value = data.status;
+                if (data.status === 'completed' && data.progress === 100) {
+                    isLoading.value = false;
+                    parsedData.value = data.parsed_data;
+                    // Отписываемся от канала, так как задача выполнена
+                    window.Echo.leave(`reports.${generateReportId}`);
+                }
 
-    async function runPollingTick() {
-        // Если опрос был остановлен пользователем или компонентом — выходим
-        if (!isPollingActive) return;
-
-        try {
-            const response = await axios.get(`/api/reports-parse/${parseReportId.value}`, {
-                headers: {
-                    'Cache-Control': 'no-cache, no-store, must-revalidate',
-                    'Pragma': 'no-cache'
+                if (data.status === 'error') {
+                    isLoading.value = false;
+                    window.Echo.leave(`reports.${generateReportId}`);
+                    errorMessage.value = 'Произошла ошибка при сборке отчета на сервере.';
                 }
             });
-            const currentStatus = response.data.status;
-            // Обновляем прогресс-бар на фронтенде
-            progress.value = response.data.progress;
-            fileParsingStatus.value = currentStatus;
+    };
 
-            // Внутри runPollingTick во Vue-компоненте:
-            if (currentStatus === 'processing' || currentStatus === 'idle') {
-                pollingTimeoutId = setTimeout(() => {
-                    runPollingTick();
-                }, 1500); // Проверяем базу каждые 0.4 секунды вместо 1.5
 
-            } else if (currentStatus === 'completed') {
-                console.log('🎉 УРА! База данных подтвердила завершение!');
-                console.log(parsedData.value)
-                parsedData.value = response.data.parsed_data || [];
 
-                stopPolling(); // Останавливаем опрос, всё готово!
-            } else {
-                console.log('--> Пришел неизвестный или ошибочный статус:', currentStatus);
-                stopPolling();
-            }
-
-        } catch (error) {
-            console.error('Ошибка при опросе бэкенда:', error);
-            // Если это временная ошибка 404 (запись еще не создалась), даем бэкенду шанс и пробуем снова
-            if (error.response && error.response.status === 404) {
-                pollingTimeoutId = setTimeout(() => {
-                    runPollingTick();
-                }, 1500);
-            } else {
-                fileParsingStatus.value = 'error';
-                stopPolling();
-            }
-        }
-    }
-
-    function stopPolling() {
-        isPollingActive = false;
-        if (pollingTimeoutId) {
-            clearTimeout(pollingTimeoutId);
-            pollingTimeoutId = null;
-        }
-    }
-
-    // Функция безопасного превращения JSON-строки в JS-объект
-    function parseJsonData(stringData) {
-        try {
-            // Если это уже объект (мало ли), просто возвращаем его
-            if (typeof stringData === 'object') return stringData;
-
-            // Иначе парсим строку
-            return JSON.parse(stringData);
-        } catch (e) {
-            console.error("Ошибка парсинга строки данных:", e);
-            return {"Ошибка": "Не удалось прочитать данные строки"};
-        }
-    }
-
-    // Безопасность: гасим любые таймауты при уходе со страницы
-    onBeforeUnmount(() => {
-        stopPolling();
-    });
     onMounted(() => {
         fetchServerImages();
     });
     return { fileParsingStatus, progress, parsedData, parseReportId, parseData, filters, fileGenerationStatus,
-        startGeneration, isLoading, stopPolling, startPolling, parseJsonData, fileExtension,
+        startGeneration, isLoading, fileExtension,
         uploadImages, isUploading, removeLocalImage, handleFileChange, handleDrop, previewImages, serverImages, isDragOver,
         saveEditedImage, deleteFromServer, reportProgress
     };

@@ -15,13 +15,14 @@ class ReportStatusUpdated implements ShouldBroadcast
     public $reportId;
     public $status;
     public $progress;
+    public $parsed_data;
 
-    // Передаем ID отчета и его новый статус ('completed' или 'error')
-    public function __construct($reportId, string $status, float $progress)
+    public function __construct($reportId, string $status, float $progress, array $parsed_data)
     {
         $this->reportId = $reportId;
         $this->status = $status;
         $this->progress = $progress;
+        $this->parsed_data = $parsed_data;
     }
 
     // Определяем обичний канал, на который подпишется фронтенд

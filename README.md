@@ -11,10 +11,13 @@
 -звичайне опитування бекенда (polling) через setInterval
 -install axios
 -Настройка Фабрики для случайных данных
+sail artisan db:seed --class=DatabaseSeeder
 -Заполнение базы данных (Seeding)
 -sail artisan db:seed
 - обовязково створити sim-link: sail artisan storage:link - для картинок
 - laravel echo pusher install
 - Запуск WebSocket-сервера Reverb
 - sail artisan reverb:start
-- 
+- щоб потестити stripe оплату :
+- використовуйте Stripe CLI для локального тестування вебхуків
+
