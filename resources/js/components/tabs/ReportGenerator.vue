@@ -1,20 +1,35 @@
-<script>
-import { useReportStore } from '../stores/reportStore';
-export default {
-    name: "ReportGenerator",
-    setup() {
-        const reportStore = useReportStore();
+<script setup>
+import { useReportStore } from '@/stores/reportStore.js';
 
-        return  {
-            reportStore
-        }
-    }
-}
+const reportStore = useReportStore();
+
 </script>
 
 <template>
     <div class="font-instrument p-6 w-full max-w-4xl bg-white rounded-xl shadow-md  flex items-center flex-col justify-between">
         <h2 class="text-xl font-bold text-center w-full mb-4">Генератор отчетов</h2>
+        <div class="max-w-2xl p-4 mb-6 bg-amber-50 border-l-4 border-amber-500 rounded-r-lg text-sm text-gray-800">
+            <p class="font-semibold text-amber-900 mb-2">
+                ⚙️ Перед початком генерації звіту переконайтеся, що виконані такі кроки:
+            </p>
+
+            <ol class="list-decimal list-inside space-y-2">
+                <li>
+                    Заповніть базу тестовими замовленнями:
+                    <code class="px-2 py-0.5 bg-amber-100 rounded font-mono text-xs text-amber-950">sail artisan db:seed</code>
+                </li>
+                <li>
+                    Запустіть воркер черг та WebSocket-сервер у терміналі:
+                    <div class="mt-1.5 pl-4 space-y-1 font-mono text-xs text-gray-700">
+                        <div class="bg-white/80 px-2.5 py-1 rounded border border-amber-200 w-fit">sail artisan queue:work</div>
+                        <div class="bg-white/80 px-2.5 py-1 rounded border border-amber-200 w-fit">sail artisan reverb:start</div>
+                    </div>
+                </li>
+                <li>
+                    Обирати Дату початку - 1 рік тому
+                </li>
+            </ol>
+        </div>
         <form class="form flex-1 flex flex-col justify-center gap-3">
             <div class="form-group">
                 <label>Дата начала:</label>

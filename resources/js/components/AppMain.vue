@@ -47,8 +47,8 @@ export default {
             <!-- ГРУППА ДЛЯ АВТОРИЗОВАННЫХ (Видна, если АВТОРИЗОВАН) -->
             <template v-else>
                 <div class="flex items-center gap-4 ml-auto">
-                    <router-link to="/products" class="text-blue-500 hover:underline font-medium">
-                        Товари
+                    <router-link to="/data-hub" class="text-blue-500 hover:underline font-medium">
+                        Робота з даними
                     </router-link>
                     <router-link to="/favorites" class="relative inline-flex items-center text-gray-500 hover:text-red-500 transition-colors" title="Избранное">
                         <!-- SVG Иконка сердечка (Heroicons) -->

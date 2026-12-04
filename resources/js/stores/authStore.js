@@ -40,7 +40,7 @@ export const useAuthStore = defineStore('auth', () => {
         successMessage.value = '';
 
         try {
-            // Вызываем сервис (он возвращает чистый response.data)
+            // Вызываем сервис (он возвращает чистый response.tabs)
             const data = await authService.register(form);
 
             successMessage.value = 'Успішно зареєструвалися!';

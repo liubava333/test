@@ -1,7 +1,7 @@
 <script>
-import {useReportStore} from "../stores/reportStore.js";
+import {useReportStore} from "@/stores/reportStore.js";
 import {ref} from "vue";
-import { useReportTracker } from '../composables/useReportTracker';
+import { useReportTracker } from '@/composables/useReportTracker.js';
 
 export default {
     name: "ParsingFile",
@@ -12,16 +12,13 @@ export default {
             progress,
             fileParsingStatus,
             parsedData,
-            errorMessage,
-            isLoading,
-            setInitialState,
-            trackProgress,
-            parseJsonData
+            parseJsonData,
+            startFileUpload
         } = useReportTracker();
         const reportStore = useReportStore();
         const fileInput = ref(null); // щоб очищать поле после успешной загрузки, чтобы пользователь мог загрузить новый файл
         const selectedFile = ref(null);
-        const parseReportId = ref(null);
+
         const fileExtension = ref(null);
 
         const handleUploadFile = async (event) => {
@@ -31,42 +28,28 @@ export default {
             fileExtension.value = file.name.split('.').pop().toLowerCase();
         }
         const uploadFile = async (event) => {
-            const formData = new FormData();
-            formData.append('uploaded_file', selectedFile.value);
+            if (!selectedFile.value) return;
 
-            try {
-                // Вызываем отправку файла
-                const response = await axios.post('/api/parseData', formData, {
-                    headers: { 'Content-Type': 'multipart/form-data' }
-                });
+            // Викликаємо метод із хука або стору:
+            await startFileUpload(selectedFile.value);
 
-                if (response.data && response.data.report_id) {
-                    parseReportId.value = response.data.report_id;
-
-                    // 1. Инициализируем стартовое состояние данными из HTTP-ответа
-                    setInitialState(response.data.status, response.data.progress);
-
-                    // 2. Передаем ID в трекер для автоматического старта WebSocket
-                    trackProgress(response.data.report_id);
-                }
-            } catch (error) {
-                // Если упал сам HTTP-запрос
-                setInitialState('error', 0);
-                errorMessage.value = 'Ошибка при отправке файла на сервер.';
-                console.error(error);
-            }
+            // Очищаємо інпут після успішної відправки:
+            selectedFile.value = null;
+            if (fileInput.value) fileInput.value.value = '';
         };
 
         return  {
-            reportStore,  selectedFile,
+            reportStore,
+            selectedFile,
             fileInput,
-            uploadFile,
             handleUploadFile,
             fileParsingStatus,
             progress,
             fileExtension,
             parsedData,
-            parseJsonData
+            parseJsonData,
+            startFileUpload,
+            uploadFile
         }
     }
 }

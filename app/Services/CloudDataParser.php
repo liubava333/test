@@ -23,7 +23,7 @@ class CloudDataParser implements DataParserInterface {
             if (count($dummyParsedItems) < 10) {
                 $dummyParsedItems[] = [
                     'row' => $extension === 'csv' ? $i : $key,
-                    'data' => json_encode($item, JSON_UNESCAPED_UNICODE),
+                    'tabs' => json_encode($item, JSON_UNESCAPED_UNICODE),
                 ];
             }
 

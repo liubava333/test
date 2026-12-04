@@ -1,4 +1,5 @@
 import { ref, onUnmounted } from 'vue';
+import {reportService} from "../services/reportService.js";
 
 export function useReportTracker() {
     // Внутреннее изолированное состояние хука
@@ -7,7 +8,7 @@ export function useReportTracker() {
     const parsedData = ref([]);
     const errorMessage = ref('');
     const isLoading = ref(false);
-
+    const parseReportId = ref(null);
     // Переменная для хранения имени активного канала, чтобы отписаться при размонтировании
     let activeChannelName = null;
 
@@ -56,7 +57,6 @@ export function useReportTracker() {
                 }
             });
     };
-
     // Функция безопасного превращения JSON-строки в JS-объект
     function parseJsonData(stringData) {
         try {
@@ -69,7 +69,28 @@ export function useReportTracker() {
             return {"Ошибка": "Не удалось прочитать данные строки"};
         }
     }
+    const startFileUpload = async (selectedFile) => {
+        const formData = new FormData();
+        formData.append('uploaded_file', selectedFile);
+        try {
+            // Вызываем отправку файла
+            const response = await reportService.parseData(formData);
+            if (response.data && response.data.report_id) {
+                parseReportId.value = response.data.report_id;
 
+                // 1. Инициализируем стартовое состояние данными из HTTP-ответа
+                setInitialState(response.data.status, response.data.progress);
+
+                // 2. Передаем ID в трекер для автоматического старта WebSocket
+                trackProgress(response.data.report_id);
+            }
+        } catch (error) {
+            // Если упал сам HTTP-запрос
+            setInitialState('error', 0);
+            errorMessage.value = 'Ошибка при отправке файла на сервер.';
+            console.error(error);
+        }
+    }
     // АВТОНОМНОСТЬ: Composable сам заботится о чистке памяти!
     // Если пользователь уйдет со страницы до завершения загрузки, сокет закроется автоматически.
     onUnmounted(() => {
@@ -88,5 +109,6 @@ export function useReportTracker() {
         setInitialState,
         trackProgress,
         parseJsonData,
+        startFileUpload
     };
 }

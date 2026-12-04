@@ -5,7 +5,8 @@ const routes = [
     {
         path: '/',
         name: 'home',
-        component: () => import('./components/ReportGenerator.vue'),
+        // component: () => import('./components/tabs/ReportGenerator.vue'),
+        component: () => import('./components/shop/Catalog.vue'),
         meta: { requiresAuth: true }
     },
     {
@@ -20,9 +21,9 @@ const routes = [
         meta: { requiresAuth: true }
     },
     {
-        path: '/products',
-        name: 'products',
-        component: () => import('./components/shop/Catalog.vue'),
+        path: '/data-hub',
+        name: 'data-hub',
+        component: () => import('./components/tabs/DataHub.vue'),
         meta: { requiresAuth: true }
     },
     {

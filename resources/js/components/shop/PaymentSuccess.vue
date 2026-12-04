@@ -67,11 +67,11 @@ onMounted(async () => {
         console.log(store.data)
         // console.log('Page PaymentSuccess')
         //
-        // // const data = await response.json();
-        // console.log(store.data)
-        // console.log(store.data.payment_status)
-        // console.log(store.data.response)
-        // if (!store.data.response.ok) throw new Error(data.error || 'Failed to verify payment');
+        // // const tabs = await response.json();
+        // console.log(store.tabs)
+        // console.log(store.tabs.payment_status)
+        // console.log(store.tabs.response)
+        // if (!store.tabs.response.ok) throw new Error(tabs.error || 'Failed to verify payment');
 
         // Double check that the payment state is actually paid
         if (store.data.payment_status === 'paid' || store.data.status === 'complete') {

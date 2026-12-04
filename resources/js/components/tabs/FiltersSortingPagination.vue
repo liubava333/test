@@ -30,7 +30,7 @@ export default {
                 const response = await axios.get('/api/orders', {params: filters});
                 orders.value = response.data.data;
                 pagination.value = {
-                   // current_page: response.data.current_page,
+                   // current_page: response.tabs.current_page,
                     last_page: response.data.last_page
                 };
             } catch (error) {

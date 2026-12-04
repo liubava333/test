@@ -1,10 +1,17 @@
 <script setup>
-import { ref, computed, watch } from 'vue';
+import { ref, computed, watch, reactive, provide, toRefs } from 'vue';
 import { useRoute } from 'vue-router';
 import { useShopStore } from '@/stores/shopStore';
 import ViewedProducts from "./ViewedProducts.vue";
 import FavoriteButton from '@/components/shop/FavoriteButton.vue';
 
+const state = reactive({count:0})
+// let {count} =state
+// count = 1;
+
+
+const {count } = toRefs(state)
+console.log(count)
 const route = useRoute();
 const store = useShopStore();
 const isLoading = ref(true);
@@ -79,6 +86,7 @@ const toggleFavorite = () => {
 
 </script>
 <template>
+<!--    <ChildComponent/>-->
     <div class="product-page">
         <!-- Кнопка повернення назад -->
         <div class="breadcrumbs">
@@ -152,6 +160,8 @@ const toggleFavorite = () => {
             </div>
         </div>
         <ViewedProducts></ViewedProducts>
+
+
     </div>
 </template>
 

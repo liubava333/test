@@ -23,7 +23,6 @@ class StripeWebhookController extends Controller
         try {
             // Верификация, что запрос пришел именно от Stripe, а не от мошенников
             $event = Webhook::constructEvent($payload, $sigHeader, $endpointSecret);
-            Log::info($event);
         } catch (\UnexpectedValueException $e) {
             return response()->json(['error' => 'Invalid payload'], 400);
         } catch (SignatureVerificationException $e) {

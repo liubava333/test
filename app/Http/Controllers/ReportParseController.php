@@ -58,7 +58,6 @@ class ReportParseController extends Controller
 
             // Отправляем в очередь через глобальный хелпер dispatch()
             dispatch($job);
-
             return response()->json(['report_id' => $report->id], 202);
         }
 

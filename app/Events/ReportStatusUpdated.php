@@ -22,7 +22,7 @@ class ReportStatusUpdated implements ShouldBroadcast
         $this->reportId = $reportId;
         $this->status = $status;
         $this->progress = $progress;
-        $this->parsed_data = $parsed_data;
+        $this->parsed_data = $parsed_data ?? [];
     }
 
     // Определяем обичний канал, на который подпишется фронтенд

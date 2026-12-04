@@ -2,7 +2,7 @@ import axios from 'axios';
 
 const api = axios.create({
     baseURL: 'http://localhost/api',
-    withCredentials: true,
+    // withCredentials: true,
     headers: {
         'Content-Type': 'application/json',
         'Accept': 'application/json'
@@ -25,7 +25,7 @@ api.interceptors.response.use(
         return response; // Если статус 2xx — просто возвращаем данные
     },
     async (error) => { // Добавили async для динамического импорта
-        if (error.response.data.message) {
+        if (error.response?.data?.message) {
             console.log(error.response.data.message)
         }
         // Если сервер вернул ошибку 401 (Токен протух)

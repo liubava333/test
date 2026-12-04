@@ -8,7 +8,6 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReportParseController;
 use App\Http\Controllers\StripeWebhookController;
-use App\Http\Controllers\TestController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -19,8 +18,6 @@ Route::get('/user', function (Request $request) {
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 
-
-// 2. Защищенные роуты (сюда добавляем ваш logout)
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
 });
@@ -46,5 +43,4 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::get('/stripe/session-status/{sessionId}', [CheckoutController::class, 'getSessionStatus']);
 });
 
-//Route::post('/webhook', [StripeWebhookController::class, 'handleWebhook']);
 Route::post('/stripe/webhook', [StripeWebhookController::class, 'handleWebhook']);

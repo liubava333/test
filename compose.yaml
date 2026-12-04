@@ -58,7 +58,7 @@ services:
         ports:
             - '${FORWARD_REDIS_PORT:-6379}:6379'
         volumes:
-            - 'sail-redis:/data'
+            - 'sail-redis:/tabs'
         networks:
             - sail
         healthcheck:

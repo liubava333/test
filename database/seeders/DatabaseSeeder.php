@@ -27,35 +27,7 @@ class DatabaseSeeder extends Seeder
 
         // Запускаем фабрику и создаем 5000 случайных заказов в БД
         Order::factory()->count(5000)->create();
-//        Product::factory()->count(100)->create();
-//        Product::query()->delete(); // Очищаємо старі товари без картинок
-//
-//        $categoriesMap = [
-//            'Електроніка' => 'laptops',
-//            'Одяг'        => 'mens-shirts',
-//            'Взуття'      => 'mens-shoes',
-//            'Книги'       => 'mobile-accessories',
-//        ];
-//
-//        foreach ($categoriesMap as $ukrCategory => $dummyCategory) {
-//            $response = Http::get("https://dummyjson.com/products/category/{$dummyCategory}");
-//            $response = Http::get("https://dummyjson.com/seed/products/category/{$dummyCategory}");
-////            $response = Http::get("https://dummyjson.com/products/{$dummyCategory}");
-//            $items = $response->json('products') ?? [];
-//
-//            for ($i = 0; $i < 25; $i++) {
-//                $photo = !empty($items)
-//                    ? $items[$i % count($items)]['thumbnail']
-//                    : "https://picsum.photos{$i}/400/400";
-//
-//                Product::factory()->create([
-//                    'category' => $ukrCategory,
-//                    'image'    => $photo,
-//                ]);
-//            }
-//        }
-//    }
-//        Product::query()->delete();
+
 
         // Налаштування для кожної категорії: запит до API + відповідні слова для назв
         $categoriesConfig = [
@@ -94,11 +66,11 @@ class DatabaseSeeder extends Seeder
                     . ' ' . fake()->randomElement($config['nouns'])
                     . ' ' . fake()->bothify('??-###');
 
-                Product::factory()->create([
-                    'name'     => $name,
-                    'category' => $ukrCategory,
-                    'image'    => $photo,
-                ]);
+//                Product::factory()->create([
+//                    'name'     => $name,
+//                    'category' => $ukrCategory,
+//                    'image'    => $photo,
+//                ]);
             }
         }
     }
