@@ -11,9 +11,10 @@ import FiltersSortingPagination from '@/components/tabs/FiltersSortingPagination
 const tabs = [
     { id: 'photos', label: 'Завантаження фото', icon: '🖼️', component: Preview },
     { id: 'reports', label: 'Генератор отчетов (CSV)', icon: '📊', component: ReportGenerator },
-    { id: 'parsing', label: 'Парсинг даних локально', icon: '⚙️', component: ParsingFile },
-    { id: 'products', label: 'Парсинг даних з зовні', icon: '📦', component: ParsingFileInterfaceServiceVuex },
-    { id: 'settings', label: 'Налаштування', icon: '🔧', component: FiltersSortingPagination },
+    { id: 'parsing', label: 'Парсинг даних', icon: '📑', component: ParsingFile },
+    { id: 'sorting', label: 'Сортування', icon: '🔀', component: FiltersSortingPagination },
+    { id: 'parsing', label: 'Парсинг даних (VUEX)', icon: '🧩', component: ParsingFileInterfaceServiceVuex },
+
 ];
 
 // 2. Зберігаємо ID поточної активної вкладки (за замовчуванням — перша)

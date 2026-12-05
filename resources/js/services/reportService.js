@@ -9,5 +9,8 @@ export const reportService = {
                 'Content-Type': 'multipart/form-data'
             }
         });
+    },
+    async fetchOrders(params) {
+        return await api.get('/orders', {params});
     }
 }

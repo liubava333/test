@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 
 class OrdersController extends Controller
@@ -33,7 +34,7 @@ class OrdersController extends Controller
 
         // 3. Пагинация
         $users = $query->paginate(10);
-
+        Log::info($users);
         return response()->json($users);
     }
 

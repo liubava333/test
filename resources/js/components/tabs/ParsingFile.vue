@@ -1,58 +1,37 @@
-<script>
-import {useReportStore} from "@/stores/reportStore.js";
-import {ref} from "vue";
+<script setup>
+import { ref } from "vue";
 import { useReportTracker } from '@/composables/useReportTracker.js';
 
-export default {
-    name: "ParsingFile",
-    setup() {
-
 // Подключаем наш кастомный хук и деструктурируем его свойства
-        const {
-            progress,
-            fileParsingStatus,
-            parsedData,
-            parseJsonData,
-            startFileUpload
-        } = useReportTracker();
-        const reportStore = useReportStore();
-        const fileInput = ref(null); // щоб очищать поле после успешной загрузки, чтобы пользователь мог загрузить новый файл
-        const selectedFile = ref(null);
+const {
+    progress,
+    fileParsingStatus,
+    parsedData,
+    parseJsonData,
+    startFileUpload
+} = useReportTracker();
 
-        const fileExtension = ref(null);
+const fileInput = ref(null); // щоб очищать поле после успешной загрузки, чтобы пользователь мог загрузить новый файл
+const selectedFile = ref(null);
+const fileExtension = ref(null);
 
-        const handleUploadFile = async (event) => {
-            const file = event.target.files[0];
-            if (!file) return;
-            selectedFile.value = file;
-            fileExtension.value = file.name.split('.').pop().toLowerCase();
-        }
-        const uploadFile = async (event) => {
-            if (!selectedFile.value) return;
-
-            // Викликаємо метод із хука або стору:
-            await startFileUpload(selectedFile.value);
-
-            // Очищаємо інпут після успішної відправки:
-            selectedFile.value = null;
-            if (fileInput.value) fileInput.value.value = '';
-        };
-
-        return  {
-            reportStore,
-            selectedFile,
-            fileInput,
-            handleUploadFile,
-            fileParsingStatus,
-            progress,
-            fileExtension,
-            parsedData,
-            parseJsonData,
-            startFileUpload,
-            uploadFile
-        }
-    }
+const handleUploadFile = async (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+    selectedFile.value = file;
+    fileExtension.value = file.name.split('.').pop().toLowerCase();
 }
+const uploadFile = async () => {
+    if (!selectedFile.value) return;
+
+    // Викликаємо метод із хука:
+    await startFileUpload(selectedFile.value);
+
+    // Очищаємо інпут після успішної відправки:
+    selectedFile.value = null;
+    if (fileInput.value) fileInput.value.value = '';
+}
+
 </script>
 
 <template>
@@ -72,7 +51,7 @@ export default {
             <div v-if="selectedFile" class="text-sm text-green-600 font-medium">
                 Выбран файл: {{ selectedFile.name }} ({{ (selectedFile.size / 1024).toFixed(2) }} KB)
             </div>
-            fileParsingStatus -{{reportStore.fileParsingStatus}}
+
             <button
                 type="button"
                 @click="uploadFile"

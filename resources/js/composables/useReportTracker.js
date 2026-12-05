@@ -9,8 +9,7 @@ export function useReportTracker() {
     const errorMessage = ref('');
     const isLoading = ref(false);
     const parseReportId = ref(null);
-    // Переменная для хранения имени активного канала, чтобы отписаться при размонтировании
-    let activeChannelName = null;
+    let activeChannelName = null; // Переменная для хранения имени активного канала, чтобы отписаться при размонтировании
 
     // Функция для явной установки начального состояния (защита от Race Condition)
     const setInitialState = (status = 'pending', initialProgress = 0) => {
@@ -21,8 +20,7 @@ export function useReportTracker() {
         progress.value = initialProgress;
     };
 
-    // Функция подключения к сокету
-    const trackProgress = (reportId) => {
+    const trackProgress = (reportId) => { // Функция подключения к сокету
         if (!reportId) return;
 
         // Если уже был активный канал — отписываемся от него перед созданием нового
@@ -44,8 +42,7 @@ export function useReportTracker() {
                     isLoading.value = false;
                     parsedData.value = data.parsed_data; // Записываем первые 10 строк
 
-                    // Задача выполнена — покидаем канал
-                    window.Echo.leave(activeChannelName);
+                    window.Echo.leave(activeChannelName); // Задача выполнена — покидаем канал
                     activeChannelName = null;
                 }
 

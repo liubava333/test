@@ -1,96 +1,82 @@
-<script>
-import {ref, reactive, onMounted, watch, onUnmounted} from 'vue';
-import axios from 'axios'; // Или ваш настроенный клиент API
+<script setup>
+import { ref, reactive, onMounted, watch, onUnmounted } from 'vue';
+import { reportService } from "@/services/reportService.js";
 import debounce from 'lodash-es/debounce'
-export default {
-    name: "FiltersSortingPagination",
-    setup() {
-        // Данные
-        const orders = ref([]);
-        const pagination = ref({});
-        const searchInput = ref('')
 
-        // Реактивные параметры фильтрации и сортировки
-        const filters = reactive({
-            search: '',
-            sort_by: 'id',
-            sort_order: 'desc',
-            page: 1
-        });
+const orders = ref([]);
+const pagination = ref({});
+const searchInput = ref('')
 
-        // Дебаунс для обновления свойства search в основном объекте фильтров
-        const debouncedUpdateSearch = debounce((newValue) => {
-            filters.search = newValue
-            filters.page = 1 // При новом поиске всегда сбрасываем на 1-ю страницу
-        }, 500)
+// Реактивные параметры фильтрации и сортировки
+const filters = reactive({
+    search: '',
+    sort_by: 'id',
+    sort_order: 'desc',
+    page: 1
+});
 
-        // Запрос к бэкенду
-        const fetchOrders = async () => {
-            try {
-                const response = await axios.get('/api/orders', {params: filters});
-                orders.value = response.data.data;
-                pagination.value = {
-                   // current_page: response.tabs.current_page,
-                    last_page: response.data.last_page
-                };
-            } catch (error) {
-                console.error("Ошибка при загрузке заказов:", error);
-            }
+// Дебаунс для обновления свойства search в основном объекте фильтров
+const debouncedUpdateSearch = debounce((newValue) => {
+    filters.search = newValue
+    filters.page = 1 // При новом поиске всегда сбрасываем на 1-ю страницу
+}, 500)
+
+const fetchOrders = async () => {
+    try {
+        const response = await reportService.fetchOrders(filters);
+
+        orders.value = response?.data?.data;
+        pagination.value = {
+            // current_page: response?.data?.current_page,
+            last_page: response?.data?.last_page
         };
-        // Логика сортировки
-        const sortBy = (field) => {
-            if (filters.sort_by === field) {
-                // Переключаем направление, если кликнули на то же поле
-                filters.sort_order = filters.sort_order === 'asc' ? 'desc' : 'asc';
-            } else {
-                // Если новое поле — ставим по умолчанию asc
-                filters.sort_by = field;
-                filters.sort_order = 'asc';
-            }
-            filters.page = 1; // Сбрасываем на первую страницу при смене сортировки
-            fetchOrders();
-        };
-
-        // Иконки сортировки
-        const renderSortIcon = (field) => {
-            if (filters.sort_by !== field) return '↕️';
-            return filters.sort_order === 'asc' ? '🔼' : '🔽';
-        };
-
-        // Смена страницы
-        const changePage = (page) => {
-            filters.page = page;
-            fetchOrders();
-        };
-        // 3. Следим за изменением переменной поиска
-        watch(searchInput, (newValue) => {
-            debouncedUpdateSearch(newValue)
-        })
-        // 5. Следим за ВСЕМ объектом filters.
-        // Как только в нем что-то меняется (search, page, sort) — сразу дергаем API.
-        watch(filters, () => {
-            fetchOrders()
-        }, { immediate: true }) // immediate: true сделает первый запрос при загрузке компонента
-
-        // Загрузка при старте
-        onMounted(() => {
-            fetchOrders();
-        });
-        onUnmounted(() => {
-            debouncedUpdateSearch.cancel();
-        })
-        return {
-            filters,
-            fetchOrders,
-            renderSortIcon,
-            changePage,
-            sortBy,
-            orders,
-            pagination,
-            searchInput
-        }
+    } catch (error) {
+        console.error("Ошибка при загрузке заказов:", error);
     }
-}
+};
+// Логика сортировки
+const sortBy = (field) => {
+    if (filters.sort_by === field) {
+        // Переключаем направление, если кликнули на то же поле
+        filters.sort_order = filters.sort_order === 'asc' ? 'desc' : 'asc';
+    } else {
+        // Если новое поле — ставим по умолчанию asc
+        filters.sort_by = field;
+        filters.sort_order = 'asc';
+    }
+    filters.page = 1; // Сбрасываем на первую страницу при смене сортировки
+    fetchOrders();
+};
+
+// Иконки сортировки
+const renderSortIcon = (field) => {
+    if (filters.sort_by !== field) return '↕️';
+    return filters.sort_order === 'asc' ? '🔼' : '🔽';
+};
+
+// Смена страницы
+const changePage = (page) => {
+    filters.page = page;
+    fetchOrders();
+};
+// 3. Следим за изменением переменной поиска
+watch(searchInput, (newValue) => {
+    debouncedUpdateSearch(newValue)
+})
+// 5. Следим за ВСЕМ объектом filters.
+// Как только в нем что-то меняется (search, page, sort) — сразу дергаем API.
+watch(filters, () => {
+    fetchOrders()
+}, { immediate: true }) // immediate: true сделает первый запрос при загрузке компонента
+
+// Загрузка при старте
+onMounted(() => {
+    fetchOrders();
+});
+onUnmounted(() => {
+    debouncedUpdateSearch.cancel();
+})
+
 </script>
 <template>
     <div class="p-6">
