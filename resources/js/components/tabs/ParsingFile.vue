@@ -35,9 +35,26 @@ const uploadFile = async () => {
 </script>
 
 <template>
-    <div class="p-6 w-full max-w-4xl bg-white rounded-xl shadow-md  flex flex-col justify-between space-y-4 min-h-[340px]">
+    <div class="font-instrument p-6 w-full max-w-4xl bg-white rounded-xl shadow-md  flex items-center flex-col justify-between">
         <h2 class="text-xl font-bold text-center">Загрузка и парсинг локального файла</h2>
+        <div class="max-w-2xl p-4 mb-6 bg-amber-50 border-l-4 border-amber-500 rounded-r-lg text-sm text-gray-800">
+            <p class="font-semibold text-amber-900 mb-2">
+                ⚙️ Перед завантаженням файлу переконайтеся, що запущені фонові процеси:
+            </p>
+
+            <div class="pl-4 space-y-1.5 font-mono text-xs text-gray-700">
+                <div class="flex items-center gap-2">
+                    <span class="bg-white/80 px-2.5 py-1 rounded border border-amber-200">sail artisan queue:work</span>
+                    <span class="font-sans text-gray-600">— фоновий парсинг файлу</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="bg-white/80 px-2.5 py-1 rounded border border-amber-200">sail artisan reverb:start</span>
+                    <span class="font-sans text-gray-600">— оновлення прогресу в реальному часі</span>
+                </div>
+            </div>
+        </div>
         <div class="form flex-1 flex flex-col justify-center gap-3  w-full max-w-md mx-auto ">
+
             <div class="flex flex-col space-y-2">
                 <label class="text-sm font-medium text-gray-700">Выберите файл с компьютера (XLSX, CSV, JSON):</label>
                 <input

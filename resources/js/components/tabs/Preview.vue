@@ -7,6 +7,17 @@ const imageStore = useImageStore();
 <template>
     <div class="p-6 max-w-xl mx-auto bg-white rounded-xl shadow-md space-y-6">
         <h2 class="text-xl font-bold text-gray-900">Управление изображениями</h2>
+        <div class="max-w-2xl p-4 mb-6 bg-amber-50 border-l-4 border-amber-500 rounded-r-lg text-sm text-gray-800">
+            <p class="font-semibold text-amber-900 mb-2">
+                ⚙️ Перед завантаженням фото переконайтеся, що створено символічне посилання для доступу до завантажених фото:
+            </p>
+
+            <div class="pl-4 space-y-1.5 font-mono text-xs text-gray-700">
+                <div class="flex items-center gap-2">
+                    <span class="bg-white/80 px-2.5 py-1 rounded border border-amber-200">sail artisan storage:link</span>
+                </div>
+            </div>
+        </div>
         <!-- ЗОНА ЗАГРУЗКИ С ДИНАМИЧЕСКИМ КЛАССОМ ПОДСВЕТКИ -->
         <div class="flex items-center justify-center w-full">
             <label
