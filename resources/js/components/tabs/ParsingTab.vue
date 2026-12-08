@@ -1,15 +1,16 @@
 <script setup>
 import { ref } from "vue";
-import { useReportTracker } from '@/composables/useReportTracker.js';
+import { useFileParsing } from '@/composables/useFileParsing.js';
 
-// Подключаем наш кастомный хук и деструктурируем его свойства
 const {
+    parsedData,
     progress,
     fileParsingStatus,
-    parsedData,
+    isLoading,
+    errorMessage,
     parseJsonData,
-    startFileUpload
-} = useReportTracker();
+    startFileUpload,
+} = useFileParsing();
 
 const fileInput = ref(null); // щоб очищать поле после успешной загрузки, чтобы пользователь мог загрузить новый файл
 const selectedFile = ref(null);
@@ -18,17 +19,15 @@ const fileExtension = ref(null);
 const handleUploadFile = async (event) => {
     const file = event.target.files[0];
     if (!file) return;
+    fileParsingStatus.value = ''
     selectedFile.value = file;
     fileExtension.value = file.name.split('.').pop().toLowerCase();
 }
 const uploadFile = async () => {
     if (!selectedFile.value) return;
 
-    // Викликаємо метод із хука:
-    await startFileUpload(selectedFile.value);
-
-    // Очищаємо інпут після успішної відправки:
-    selectedFile.value = null;
+    await startFileUpload(selectedFile.value); // Викликаємо метод із хука(чи являється це хуком?)
+    selectedFile.value = null; // Очищаємо інпут після успішної відправки:
     if (fileInput.value) fileInput.value.value = '';
 }
 
@@ -54,7 +53,7 @@ const uploadFile = async () => {
             </div>
         </div>
         <div class="form flex-1 flex flex-col justify-center gap-3  w-full max-w-md mx-auto ">
-
+{{ fileParsingStatus}}
             <div class="flex flex-col space-y-2">
                 <label class="text-sm font-medium text-gray-700">Выберите файл с компьютера (XLSX, CSV, JSON):</label>
                 <input

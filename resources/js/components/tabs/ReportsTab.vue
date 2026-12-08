@@ -1,8 +1,27 @@
 <script setup>
-import { useReportStore } from '@/stores/reportStore.js';
+import { reactive } from 'vue';
+import { useReportSocket } from '@/composables/useReportSocket';
+import {reportService} from "../../services/reportService.js";
 
-const reportStore = useReportStore();
+const today = new Date().toISOString().split('T')[0];
+const filters = reactive({
+    start_date: today,
+    end_date: today,
+    status: '',
+    type: 'export'
+});
+const { progress: reportProgress, status: fileGenerationStatus, isLoading, errorMessage, trackProgress } = useReportSocket();
 
+const startReportGeneration = async () => {
+    const response = await reportService.reportGenerate(filters);
+    const generateReportId = response.data.id;
+
+    trackProgress(generateReportId, {
+        onCompleted: () => {
+            window.location.href = `/api/reports/${generateReportId}/download`;
+        }
+    });
+};
 </script>
 
 <template>
@@ -33,17 +52,17 @@ const reportStore = useReportStore();
         <form class="form flex-1 flex flex-col justify-center gap-3">
             <div class="form-group">
                 <label>Дата начала:</label>
-                <input type="date" v-model="reportStore.filters.start_date" required />
+                <input type="date" v-model="filters.start_date" required />
             </div>
 
             <div class="form-group">
                 <label>Дата окончания:</label>
-                <input type="date" v-model="reportStore.filters.end_date" required />
+                <input type="date" v-model="filters.end_date" required />
             </div>
 
             <div class="form-group">
                 <label>Статус заказа: </label>
-                <select v-model="reportStore.filters.status">
+                <select v-model="filters.status">
                     <option value="">Все статусы </option>
                     <option value="pending">Ожидает</option>
                     <option value="completed">Завершен</option>
@@ -56,30 +75,30 @@ const reportStore = useReportStore();
 
                 <button
                     type="submit"
-                    @click.prevent="reportStore.startGeneration"
-                    :disabled="reportStore.isLoading"
+                    @click.prevent="startReportGeneration"
+                    :disabled="isLoading"
                     class="px-4 py-2 bg-blue-500 text-white rounded disabled:bg-gray-400 w-fit"
                 >
-                    {{ reportStore.isLoading ? 'Формирование...' : 'Скачать отчет (CSV)' }}
+                    {{ isLoading ? 'Формирование...' : 'Скачать отчет (CSV)' }}
                 </button>
 
                 <div class="mt-2 text-sm font-medium text-center min-h-[20px]">
-                    <p v-if="reportStore.fileGenerationStatus === 'processing'" class="text-yellow-600">
+                    <p v-if="fileGenerationStatus === 'processing'" class="text-yellow-600">
                         ⏳ Задача добавлена в очередь Laravel.
                     </p>
-                    <p v-if="reportStore.fileGenerationStatus === 'completed'" class="text-green-600">
+                    <p v-if="fileGenerationStatus === 'completed'" class="text-green-600">
                         ✅ Отчет успешно сгенерирован воркером!
                     </p>
-                    <p v-if="reportStore.fileGenerationStatus === 'error'" class="text-red-600">
+                    <p v-if="fileGenerationStatus === 'error'" class="text-red-600">
                         ❌ Произошла ошибка.
                     </p>
                 </div>
                 <!-- Красивая линия прогресса на Tailwind CSS -->
-                <span>{{ reportStore.reportProgress }}%</span>
+                <span>{{ reportProgress }}%</span>
                 <div class="w-full bg-gray-200 rounded-full h-2.5 overflow-hidden">
                     <div
                         class="bg-blue-600 h-2.5 rounded-full transition-all duration-300 ease-out"
-                        :style="{ width: reportStore.reportProgress + '%' }"
+                        :style="{ width: reportProgress + '%' }"
                     ></div>
                 </div>
 

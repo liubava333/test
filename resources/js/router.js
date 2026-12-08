@@ -5,7 +5,7 @@ const routes = [
     {
         path: '/',
         name: 'home',
-        // component: () => import('./components/tabs/ReportGenerator.vue'),
+        // component: () => import('./components/tabs/ReportsTab.vue'),
         component: () => import('./components/shop/Catalog.vue'),
         meta: { requiresAuth: true }
     },

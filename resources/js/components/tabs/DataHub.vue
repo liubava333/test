@@ -2,8 +2,8 @@
 import { ref, computed } from 'vue';
 
 import Preview from '@/components/tabs/Preview.vue';
-import ReportGenerator from '@/components/tabs/ReportGenerator.vue';
-import ParsingFile from '@/components/tabs/ParsingFile.vue';
+import ReportGenerator from '@/components/tabs/ReportsTab.vue';
+import ParsingFile from '@/components/tabs/ParsingTab.vue';
 import ParsingFileInterfaceServiceVuex from '@/components/tabs/ParsingFileInterfaceServiceVuex.vue';
 import FiltersSortingPagination from '@/components/tabs/FiltersSortingPagination.vue';
 
