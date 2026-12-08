@@ -13,14 +13,42 @@ const filters = reactive({
 const { progress: reportProgress, status: fileGenerationStatus, isLoading, errorMessage, trackProgress } = useReportSocket();
 
 const startReportGeneration = async () => {
-    const response = await reportService.reportGenerate(filters);
-    const generateReportId = response.data.id;
+    try {
+        const response = await reportService.reportGenerate(filters);
+        const generateReportId = response.data.id;
 
-    trackProgress(generateReportId, {
-        onCompleted: () => {
-            window.location.href = `/api/reports/${generateReportId}/download`;
+        trackProgress(generateReportId, {
+            onCompleted: () => {
+                // window.location.href = `/api/reports/${generateReportId}/download`;
+                downloadReportFile(generateReportId);
+            }
+        });
+    } catch(error) {
+        if (error.response?.status !== 403) {
+            errorMessage.value = error.response?.data?.message || 'Не вдалося запустити генерацію звіту.';
         }
-    });
+    }
+};
+const downloadReportFile = async (reportId) => {
+    try {
+        // const response = await api.get(`/reports/${reportId}/download`, {
+        const response = await reportService.download();
+
+        // Створюємо тимчасове посилання в пам'яті браузера для скачування
+        const url = window.URL.createObjectURL(new Blob([response.data]));
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', `report_${reportId}.csv`);
+        document.body.appendChild(link);
+        link.click();
+
+        // Прибираємо тимчасове посилання
+        link.remove();
+        window.URL.revokeObjectURL(url);
+    } catch (error) {
+        // Якщо спрацює ReportPolicy (403) — ваш перехоплювач Axios сам покаже Toast!
+        console.error('Помилка під час завантаження звіту:', error);
+    }
 };
 </script>
 

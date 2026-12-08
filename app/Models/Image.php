@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 
 class Image extends Model
 {
@@ -17,8 +18,10 @@ class Image extends Model
      * Создаем виртуальное поле 'url'
      * Теперь при вызове $image->url будет возвращаться полноценная ссылка
      */
-    public function getUrlAttribute(): string
+    protected function url(): Attribute
     {
-        return Storage::url($this->path);
+        return Attribute::make(
+            get: fn () => Storage::url($this->path), // бере шлях з БД і робить повний URL для браузера
+        );
     }
 }

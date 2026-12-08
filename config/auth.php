@@ -42,6 +42,17 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+        // 1. Основний guard для покупців (через токен Sanctum)
+        'sanctum' => [
+            'driver' => 'sanctum',
+            'provider' => 'users',
+        ],
+
+        // 2. Окремий guard для адміністраторів
+        'admin' => [
+            'driver' => 'sanctum',
+            'provider' => 'users', // або 'admins', якщо є окрема таблиця admins
+        ],
     ],
 
     /*

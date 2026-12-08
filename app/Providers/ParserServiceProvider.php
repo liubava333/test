@@ -1,9 +1,9 @@
 <?php
 namespace App\Providers;
 
-use Illuminate\Support\ServiceProvider;
-use App\Services\Contracts\DataParserInterface;
 use App\Services\CloudDataParser;
+use App\Services\DataParserInterface;
+use Illuminate\Support\ServiceProvider;
 
 class ParserServiceProvider extends ServiceProvider {
     /**

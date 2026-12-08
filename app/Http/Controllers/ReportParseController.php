@@ -1,7 +1,7 @@
 <?php
 namespace App\Http\Controllers;
 
-use App\Jobs\ProcessReportJob;
+use App\Jobs\ParseReportJob;
 use Illuminate\Http\Request;
 use App\Models\Report;
 use App\Jobs\CreateReportJob;
@@ -54,7 +54,7 @@ class ReportParseController extends Controller
             ]);
 
             // Создаем объект через конструктор и задаем соединение напрямую
-            $job = (new ProcessReportJob($report, $filePath))->onConnection('database');
+            $job = (new ParseReportJob($report, $filePath))->onConnection('database');
 
             // Отправляем в очередь через глобальный хелпер dispatch()
             dispatch($job);

@@ -51,7 +51,9 @@ export function useFileParsing() {
         } catch (error) {
             setInitialState('error', 0);
             errorMessage.value = 'Помилка під час відправки файлу на сервер.';
-            console.error(error);
+            if (error.response?.status !== 403) {
+                errorMessage.value = error.response?.data?.message || 'Помилка під час відправки файлу на сервер.';
+            }
         }
     };
 

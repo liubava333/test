@@ -51,7 +51,7 @@ export default {
             formData.append('uploaded_file', file);
             try {
                 const response = await axios.post('/api/parseData', formData, {
-                    headers: { 'Content-Type': 'multipart/form-tabs' }
+                    headers: { 'Content-Type': 'multipart/form-data' }
                 });
 
                 if (response.data && response.data.report_id) {

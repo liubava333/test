@@ -38,16 +38,17 @@ export const useAuthStore = defineStore('auth', () => {
         isLoading.value = true;
         errorMessage.value = '';
         successMessage.value = '';
-
+        console.log('register')
         try {
-            // Вызываем сервис (он возвращает чистый response.tabs)
-            const data = await authService.register(form);
+            const response = await authService.register(form);
 
+            const payload = response.data || response;
             successMessage.value = 'Успішно зареєструвалися!';
 
-            // Заполняем стейт
-            user.value = data.user;
-            token.value = data.auth_token || data.token;
+            // Заповнюємо стейт із payload
+            user.value = payload.user;
+            token.value = payload.auth_token || payload.token;
+
             if (token.value) {
                 localStorage.setItem('auth_token', token.value);
             }
@@ -64,7 +65,6 @@ export const useAuthStore = defineStore('auth', () => {
         errorMessage.value = '';
         try {
             const data = await authService.login(credentials);
-
             if (!data) {
                 errorMessage.value = 'Сервер вернул пустой ответ';
                 return;

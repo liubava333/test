@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { useToast } from '@/composables/useToast';
 
 const api = axios.create({
     baseURL: 'http://localhost/api',
@@ -10,12 +11,13 @@ const api = axios.create({
 });
 
 // 1-й перехватчик: Добавляет токен к каждому запросу
+
 api.interceptors.request.use((config) => {
     const token = localStorage.getItem('auth_token');
     if (token) {
         config.headers.Authorization = `Bearer ${token}`;
     }
-
+    config.headers.Accept = 'application/json';
     return config;
 });
 
@@ -40,6 +42,12 @@ api.interceptors.response.use(
             authStore.token = null;
             localStorage.removeItem('auth_token');
             router.push('/auth');
+        }
+        // Якщо бекенд повернув 403 (спрацював Gate або Policy)
+        if (error.response && error.response.status === 403) {
+            const { showToast } = useToast();
+            const message = error.response.data?.message || 'Доступ заборонено!';
+            showToast(message, 'error');
         }
         // повертає відхилену (зламану) обіцянку (Promise), яка містить у собі інформацію про помилку.
         return Promise.reject(error);

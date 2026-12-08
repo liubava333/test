@@ -1,5 +1,5 @@
 <script setup>
-import {reactive, watch} from 'vue';
+import { reactive, watch, ref } from 'vue';
 import { useAuthStore } from '../stores/authStore';
 import { useRouter } from 'vue-router';
 
@@ -13,11 +13,11 @@ const form = reactive({
 // 1. Отримуємо екземпляр роутера
 const router = useRouter();
 const handleRegister = async () => {
+    authStore.errorMessage = '';
     try {
         await authStore.register(form);
         router.push('/me')
     } catch (error) {
-        console.log(error)
     }
 };
 

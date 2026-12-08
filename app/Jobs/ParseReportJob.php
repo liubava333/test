@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Bus\Queueable;
 use Illuminate\Support\Facades\Storage;
 
-class ProcessReportJob implements ShouldQueue
+class ParseReportJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
     // Сделаем свойство public для избежания проблем сериализации в PHP
@@ -109,7 +109,7 @@ class ProcessReportJob implements ShouldQueue
             // Удаляем временный файл в самом конце
             Storage::delete($this->filePath);
         } catch (\Throwable $e) {
-                Log::error('Критическая ошибка в ProcessReportJob: ' . $e->getMessage(), [
+                Log::error('Критическая ошибка в ParseReportJob: ' . $e->getMessage(), [
                     'file' => $e->getFile(),
                     'line' => $e->getLine(),
                     'trace' => $e->getTraceAsString()

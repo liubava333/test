@@ -1,10 +1,8 @@
 <?php
 namespace App\Services;
 
-use App\Services\Contracts\DataParserInterface;
-use App\Models\Report;
 use App\Events\ReportStatusUpdated;
-use Illuminate\Support\Facades\Storage;
+use App\Models\Report;
 
 class CloudDataParser implements DataParserInterface {
 

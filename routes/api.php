@@ -25,13 +25,16 @@ Route::middleware('auth:sanctum')->group(function () {
 Route::post('/reports/generate', [ReportController::class, 'generate']);
 Route::get('/reports/{id}/download', [ReportController::class, 'download']);
 
-Route::post('/parseData', [ReportParseController::class, 'parseData']);
-Route::get('/reports-parse/{id}', [ReportParseController::class, 'checkParseStatus']);
-
+Route::middleware(['auth:sanctum', 'can:access-dashboard'])->group(function () {
+    Route::post('/parseData', [ReportParseController::class, 'parseData']);
+    Route::get('/reports-parse/{id}', [ReportParseController::class, 'checkParseStatus']);
+});
 Route::get('/images', [ImageController::class, 'index']);
-Route::post('/upload-images', [ImageController::class, 'upload']);
-Route::put('/images/{id}', [ImageController::class, 'update']);
-Route::delete('/images/{id}', [ImageController::class, 'destroy']);
+Route::middleware(['auth:admin', 'can:image-upload'])->group(function () {
+    Route::post('/upload-images', [ImageController::class, 'upload']);
+    Route::put('/images/{id}', [ImageController::class, 'update']);
+    Route::delete('/images/{id}', [ImageController::class, 'destroy']);
+});
 
 Route::get('/orders', [OrdersController::class, 'index']);
 

@@ -1,6 +1,6 @@
-import {defineStore} from "pinia";
-import {onMounted, ref} from "vue";
-import axios from "axios";
+import { defineStore } from "pinia";
+import { onMounted, ref } from "vue";
+import { reportService } from '@/services/reportService';
 
 export const useImageStore = defineStore('image', () => {
     const previewImages = ref([]); // Для превью до отправки
@@ -10,7 +10,7 @@ export const useImageStore = defineStore('image', () => {
 
     const fetchServerImages = async () => {
         try {
-            const response = await axios.get('/api/images');
+            const response = await reportService.fetchServerImages();
 
             // Заполняем массив серверных картинок данными из БД
             serverImages.value = response.data.images.map(img => ({
@@ -28,9 +28,7 @@ export const useImageStore = defineStore('image', () => {
         const formData = new FormData();
         previewImages.value.forEach(item => formData.append('images[]', item.file));
         try {
-            const response = await axios.post('/api/upload-images', formData, {
-                headers: { 'Content-Type': 'multipart/form-tabs' }
-            });
+            const response = await reportService.uploadImages(formData)
             // Laravel должен вернуть массив объектов с id и url
             // Пример ответа: [{id: 1, url: '/storage/uploads/1.jpg'}, ...]
             serverImages.value.push(...response.data.images.map(img => ({
@@ -41,6 +39,9 @@ export const useImageStore = defineStore('image', () => {
             previewImages.value.forEach(item => URL.revokeObjectURL(item.preview));
             previewImages.value = [];
         } catch (error) {
+            if (error.response?.status === 403) {
+                return;
+            }
             console.error(error);
             alert('Ошибка при сохранении файлов');
         } finally {
@@ -74,9 +75,12 @@ export const useImageStore = defineStore('image', () => {
         if (!confirm('Вы уверены, что хотите удалить это изображение с сервера?')) return;
 
         try {
-            await axios.delete(`/api/images/${id}`);
+            await reportService.deleteImage(id);
             serverImages.value.splice(index, 1); // Удаляем из отображения
         } catch (error) {
+            if (error.response?.status === 403) {
+                return;
+            }
             console.error(error);
             alert('Не удалось удалить картинку');
         }
@@ -91,14 +95,15 @@ export const useImageStore = defineStore('image', () => {
             .reduce((fd, [k, v]) =>
                 (fd.append(k, v), fd), new FormData());
         try {
-            const response = await axios.put(`/api/images/${imageId}`, formData, {
-                headers: { 'Content-Type': 'multipart/form-tabs' }
-            });
+            const response = await reportService.saveEditedImage(imageId, formData);
 
             // Обновляем картинку на клиенте данными с сервера
             serverImages.value[index].url = response.data.url;
             serverImages.value[index].isEditing = false;
         } catch (error) {
+            if (error.response?.status === 403) {
+                return;
+            }
             console.error(error);
             alert('Ошибка при обновлении изображения');
         }

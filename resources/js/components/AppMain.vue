@@ -2,8 +2,13 @@
 import { useAuthStore } from '../stores/authStore';
 import { useShopStore } from '../stores/shopStore';
 import { useRouter } from 'vue-router';
+import ToastContainer from '@/components/ToastContainer.vue';
+
 export default {
     name: 'AppMain',
+    components: {
+        ToastContainer,
+    },
     setup () {
         const authStore = useAuthStore();
         const shopStore = useShopStore();
@@ -16,10 +21,9 @@ export default {
             router.push('/auth')
         }
         return {
-            authStore, handleLogout,shopStore,
+            authStore, handleLogout,shopStore
         }
     }
-
 }
 </script>
 
@@ -97,5 +101,6 @@ export default {
 
         <!-- 🔔 !!ВАЖНО -->
         <router-view />
+        <ToastContainer />
     </div>
 </template>

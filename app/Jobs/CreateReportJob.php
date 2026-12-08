@@ -34,10 +34,12 @@ class CreateReportJob implements ShouldQueue
             // 1. Формируем запрос
             $query = Order::query()
                 ->whereBetween('created_at', [$this->filters['start_date'] . ' 00:00:00', $this->filters['end_date'] . ' 23:59:59']);
-            $totalOrders = $query->count();
+
             if (!empty($this->filters['status'])) {
                 $query->where('status', $this->filters['status']);
             }
+
+            $totalOrders = $query->count();
             // Проверяем, есть ли вообще данные по этим фильтрам
             if (!$query->exists()) {
                 Report::where('id', $this->report->id)->update([
@@ -75,7 +77,9 @@ class CreateReportJob implements ShouldQueue
                 }
                 // Вычисляем процент выполнения
                 $currentProgress = min(100, round(($processedRows / $totalOrders) * 100));
-                event(new ReportStatusUpdated($this->report->id, 'pending', $currentProgress,[] ));
+                if (empty($this->filters['silent'])) {
+                    event(new ReportStatusUpdated($this->report->id, 'pending', $currentProgress, []));
+                }
             });
 
             // Сохраняем файл в Storage
@@ -89,10 +93,14 @@ class CreateReportJob implements ShouldQueue
                 'progress' => 100,
                 'parsed_data' => ['file_path' => $fileName] // сохраняем путь для скачивания
             ]);
-            // В самом конце, когда файл готов:
-            event(new ReportStatusUpdated($this->report->id, 'completed', 100,[]));
+            if (empty($this->filters['silent'])) {
+                // В самом конце, когда файл готов:
+                event(new ReportStatusUpdated($this->report->id, 'completed', 100, []));
+            }
         } catch (\Exception $e) {
-            event(new ReportStatusUpdated($this->report->id, 'error', 0,[]));
+            if (empty($this->filters['silent'])) {
+                event(new ReportStatusUpdated($this->report->id, 'error', 0, []));
+            }
             // В случае ошибки пишем статус error
             Report::where('id', $this->report->id)->update([
                 'status' => 'error',
