@@ -39,7 +39,7 @@ class ReportParseController extends Controller
     public function parseData(Request $request) {
         // Валидируем, что файл действительно загружен
         $request->validate([
-            'uploaded_file' => 'required|file|mimes:csv,json,xlsx,xls|max:10240', // макс 10мб
+            'uploaded_file' => 'required|file|mimes:csv,json|max:10240', // макс 10мб
         ]);
 
         if ($request->hasFile('uploaded_file')) {

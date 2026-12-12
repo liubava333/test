@@ -32,6 +32,7 @@ export function useFileParsing() {
 
         parsedData.value = [];
 
+
         try {
             const response = await reportService.parseData(formData);
             if (response.data && response.data.report_id) {

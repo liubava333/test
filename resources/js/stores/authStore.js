@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import { ref, computed, watch } from 'vue';
 import { authService } from '../services/authService';
+import { useToast } from '@/composables/useToast';
 
 export const useAuthStore = defineStore('auth', () => {
     // State (Данные)
@@ -15,6 +16,7 @@ export const useAuthStore = defineStore('auth', () => {
 
     // Внутренний хелпер для обработки любых ошибок от Laravel (421, 422, 500)
     function handleAuthError(e, defaultMessage) {
+        const { showToast } = useToast();
         console.error('Ошибка Laravel:', e.response?.data);
 
         if (e.response?.data) {
@@ -28,7 +30,8 @@ export const useAuthStore = defineStore('auth', () => {
         } else {
             errorMessage.value = defaultMessage;
         }
-
+        // Показуємо спливаюче сповіщення
+        showToast(errorMessage.value, 'error');
         console.log('Итоговый текст ошибки:', errorMessage.value);
         throw e; // Обязательно пробрасываем ошибку дальше в Vue компонент
     }
@@ -38,7 +41,6 @@ export const useAuthStore = defineStore('auth', () => {
         isLoading.value = true;
         errorMessage.value = '';
         successMessage.value = '';
-        console.log('register')
         try {
             const response = await authService.register(form);
 
@@ -65,6 +67,7 @@ export const useAuthStore = defineStore('auth', () => {
         errorMessage.value = '';
         try {
             const data = await authService.login(credentials);
+
             if (!data) {
                 errorMessage.value = 'Сервер вернул пустой ответ';
                 return;

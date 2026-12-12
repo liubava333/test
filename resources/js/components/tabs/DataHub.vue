@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed } from 'vue';
 
-import Preview from '@/components/tabs/Preview.vue';
+import Preview from '@/components/tabs/PreviewTab.vue';
 import ReportGenerator from '@/components/tabs/ReportsTab.vue';
 import ParsingFile from '@/components/tabs/ParsingTab.vue';
 import ParsingFileInterfaceServiceVuex from '@/components/tabs/ParsingFileInterfaceServiceVuex.vue';

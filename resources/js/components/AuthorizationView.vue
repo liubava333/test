@@ -17,8 +17,7 @@ const handleRegister = async () => {
     try {
         await authStore.register(form);
         router.push('/me')
-    } catch (error) {
-    }
+    } catch (error) {}
 };
 
 const handleLogin = async () => {
@@ -26,9 +25,7 @@ const handleLogin = async () => {
         // Вызываем экшен из контейнера
         await authStore.login({ name: form.name, email: form.email, password: form.password });
         router.push('/me');
-    } catch (error) {
-        console.log(error)
-    }
+    } catch (error) {}
 };
 
 watch(() => authStore.haveToRegister, () => {
