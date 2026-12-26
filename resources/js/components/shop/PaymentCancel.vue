@@ -1,35 +1,34 @@
 <template>
-    <!-- Заголовок страницы внутри вашего макета -->
-    <template >
-      <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-        Оплата отменена
-      </h2>
-    </template>
+    <!-- Звичайний блок замість зайвого <template> -->
+    <div class="max-w-7xl mx-auto px-4 pt-6">
+        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+            Оплата скасована
+        </h2>
+    </div>
 
-    <!-- Основной контейнер -->
+    <!-- Основний контейнер -->
     <div class="cancel-container py-12">
-      <div class="card cancel-card">
-        <!-- Иконка предупреждения / отмены -->
-        <div class="icon cancel-icon">!</div>
+        <div class="card cancel-card">
+            <div class="icon cancel-icon">!</div>
 
-        <h2>Оформление прервано</h2>
-        <p class="message">
-          Вы отменили процесс оплаты или произошел сбой. Деньги с вашего счета списаны не были.
-        </p>
+            <h2>Оформлення перервано</h2>
+            <p class="message">
+                Ви скасували процес оплати або стався збій. Кошти з вашого рахунку списані не були.
+            </p>
 
-        <!-- Детали / Пояснение -->
-        <div class="info-box">
-          <p>Если это произошло по ошибке, вы можете вернуться в корзину и попробовать еще раз.</p>
+            <div class="info-box">
+                <p>Якщо це сталося помилково, ви можете повернутися до оформлення та спробувати ще раз.</p>
+            </div>
+
+            <!-- Використовуємо router-link замість <a>, щоб не перезавантажувати SPA -->
+            <div class="actions">
+                <router-link to="/checkout" class="btn btn-primary">Повторити спробу</router-link>
+                <router-link to="/me" class="btn btn-secondary">В особистий кабінет</router-link>
+            </div>
         </div>
-
-        <!-- Кнопки действий -->
-        <div class="actions">
-          <a href="/checkout" class="btn btn-primary">Повторить попытку</a>
-          <a href="/profile" class="btn btn-secondary">В личный кабинет</a>
-        </div>
-      </div>
     </div>
 </template>
+
 
 <script setup lang="ts">
 </script>
@@ -40,7 +39,7 @@
   justify-content: center;
   align-items: center;
   min-height: 50vh;
-  font-family: sans-serif;
+  /*font-family: sans-serif;*/
   background-color: #f9fafb;
 }
 .card {

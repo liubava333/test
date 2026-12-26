@@ -9,10 +9,8 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['close']);
-
 const close = () => emit('close');
 
-// Закриття модального вікна по натисканню клавіші Escape
 const handleKeydown = (e) => {
     if (e.key === 'Escape' && props.isOpen) {
         close();

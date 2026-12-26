@@ -8,11 +8,10 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 
 class Image extends Model
 {
-    // Разрешаем массовое заполнение поля path
-    protected $fillable = ['path'];// путь до файла на компі
+    protected $fillable = ['path', 'user_id', 'guest_token']; // path = путь до файла на компі
 
     // Указываем Laravel, что нужно автоматически добавлять поле 'url' в JSON-ответы
-    protected $appends = ['url'];// путь до файла в браузері
+    protected $appends = ['url']; // путь до файла в браузері
 
     /**
      * Создаем виртуальное поле 'url'

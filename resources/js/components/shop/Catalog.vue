@@ -6,25 +6,30 @@ import FavoriteButton from '@/components/shop/FavoriteButton.vue';
 import BaseModal from '@/components/shop/BaseModal.vue';
 
 const store = useShopStore()
-const filters = ref({ category: '', price_from: '', price_to: '', page: '1', search: '' })
-const pagination = ref({});
+const filters = ref({ category: '', price_from: '', price_to: '', page: 1, search: '' })
+const pagination = ref({ last_page: 1 });
 const fetchProducts = async () => {
     try {
         await store.fetchProducts(filters.value);
         pagination.value = {
             last_page: store.products.last_page
         };
-        filters.page = 1
     } catch (e) {
         console.log(e)
     }
 }
 const changePage = (page) => {
-    filters.page = page;
-    fetchProducts();
+    if (page < 1 || page > pagination.value.last_page) return;
+    filters.value.page = page;
 };
+watch(
+    () => [filters.value.category, filters.value.price_from, filters.value.price_to, filters.value.search],
+    () => {
+        filters.value.page = 1;
+    }
+);
 
-watch(filters, () => { fetchProducts() }, { deep: true })
+watch(filters, fetchProducts, { deep: true });
 
 onMounted(() => fetchProducts())
 </script>
@@ -65,7 +70,7 @@ onMounted(() => fetchProducts())
         </aside>
 
         <!-- Сетка товаров -->
-        <main class="products-grid">
+        <main v-if="store.products?.data?.length" class="products-grid">
             <router-link
                 v-for="product in store.products['data']"
                 :key="product.id"
@@ -87,7 +92,10 @@ onMounted(() => fetchProducts())
                 <!-- Блок с кнопками внизу карточки -->
                 <div class="card-actions">
                     <FavoriteButton :product="product" />
-                    <button class="btn-cart" @click.prevent.stop="store.addToCart(product, 1)">
+                    <button class="btn-cart" @click.prevent.stop="store.addToCart(product, 1)"
+                            :disabled="product.stock !== undefined && product.quantity >= product.stock"
+                            :title="product.quantity >= product.stock ? 'Більше немає в наявності' : 'Додати ще 1'"
+                    >
                         В корзину
                     </button>
                 </div>
@@ -102,35 +110,58 @@ onMounted(() => fetchProducts())
                     <!-- Усе, що тут — автоматично потрапить у головний <slot></slot> -->
                     <div class="added-product-info">
                         <p>Ви додали: <strong>{{ product.name }}</strong></p>
-                        <p>Кількість: {{ store.totalCartItems }} шт.</p>
+                        <p>Кількість: 1 шт.</p>
                     </div>
 
                     <!-- Вставляємо кнопки в слот footer -->
                     <template #footer>
-                        <button @click="store.isCartModalOpen = false">Продовжити покупки</button>
-                        <router-link to="/cart" class="btn-primary">Перейти в кошик</router-link>
+                        <button
+                            type="button"
+                            class="cursor-pointer hover:text-blue-600 transition-colors"
+                            @click="store.isCartModalOpen = false"
+                        >
+                            Продовжити покупки
+                        </button>
+
+                        <router-link
+                            to="/checkout"
+                            class="btn-primary cursor-pointer hover:text-blue-600 transition-colors"
+                            @click="store.isCartModalOpen = false"
+                        >
+                            Перейти в кошик
+                        </router-link>
                     </template>
 
                 </BaseModal>
             </router-link>
-
+            <!-- Простая пагинация -->
+            <div class="mt-4 flex gap-2">
+                <button
+                    :disabled="filters.page === 1"
+                    @click="changePage(filters.page - 1)"
+                    class="px-4 py-2 bg-blue-500 text-white rounded disabled:bg-gray-300"
+                >
+                    Назад
+                </button>
+                <button
+                    :disabled="filters.page === pagination.last_page"
+                    @click="changePage(filters.page + 1)"
+                    class="px-4 py-2 bg-blue-500 text-white rounded disabled:bg-gray-300"
+                >
+                    Вперед
+                </button>
+            </div>
         </main>
-        <!-- Простая пагинация -->
-        <div class="mt-4 flex gap-2">
-            <button
-                :disabled="filters.page === 1"
-                @click="changePage(filters.page--)"
-                class="px-4 py-2 bg-blue-500 text-white rounded disabled:bg-gray-300"
-            >
-                Назад
-            </button>
-            <button
-                :disabled="filters.page === pagination.last_page"
-                @click="changePage(filters.page++)"
-                class="px-4 py-2 bg-blue-500 text-white rounded disabled:bg-gray-300"
-            >
-                Вперед
-            </button>
+        <div v-else class="flex flex-col items-center justify-center py-16 text-center">
+            <p class="text-lg font-medium text-gray-700 mb-3">
+                Товарів поки що немає
+            </p>
+            <p class="text-sm text-gray-500 mb-3">
+                Згенеруйте тестові дані у терміналі командою:
+            </p>
+            <code class="px-4 py-2 bg-gray-900 text-emerald-400 rounded-lg text-sm font-mono">
+                sail artisan migrate --seed
+            </code>
         </div>
     </div>
     <ViewedProducts></ViewedProducts>
@@ -139,15 +170,14 @@ onMounted(() => fetchProducts())
 /* Основной контейнер каталога */
 .catalog-layout {
     display: grid;
-    grid-template-columns: 260px 1fr;
+    grid-template-columns: 260px 1fr; /* 260px зліва під фільтри, решта місця праворуч */
     gap: 30px;
     max-width: 1200px;
+    width: 100%;
     margin: 0 auto;
     padding: 20px;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    color: #333;
+    align-items: start;
 }
-
 /* Стили сайдбара с фильтрами */
 .filters {
     background: #ffffff;

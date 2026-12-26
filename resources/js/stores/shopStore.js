@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref, watch, computed } from 'vue'
-import { shopService} from "../services/shopService.js";
+import { shopService} from "@/services/shopService";
 
 export const useShopStore = defineStore('shop', () => {
     const product = ref({})
@@ -17,17 +17,48 @@ export const useShopStore = defineStore('shop', () => {
     watch(favorites, (newVal) => localStorage.setItem('favorites', JSON.stringify(newVal)), { deep: true })
     watch(viewedProducts, (newVal) => localStorage.setItem('viewed', JSON.stringify(newVal)), { deep: true })
 
-    const addToCart = (product, quantity) => {
+    function clearCart() {
+        cart.value = [];
+    }
+
+    const addToCart = (product, quantity = 1) => {
+        // Запам'ятовуємо реальний залишок зі складу (якщо він уже був збережений — беремо stock, інакше product.quantity)
+        const availableStock = product.stock ?? product.quantity;
+        if (availableStock <= 0) return;
+
         const item = cart.value.find(i => i.id === product.id);
 
         if (item) {
-            // Якщо товар вже є в кошику — додаємо вибрану кількість
-            item.quantity += quantity;
+            // Не дозволяємо перевищити доступний залишок на складі
+            item.quantity = Math.min(item.quantity + quantity, item.stock);
         } else {
-            // Якщо товару ще немає — додаємо його із заданою кількістю
-            cart.value.push({ ...product, quantity }); // повний обєкт cart, к-сть така яку додали,а не та що в бд
+            cart.value.push({
+                ...product,
+                stock: availableStock, // Зберігаємо залишок зі складу окремо!
+                quantity: Math.min(quantity, availableStock),
+            });
         }
-        isCartModalOpen.value = true; // Відкриваємо модалку
+
+        isCartModalOpen.value = true;
+    };
+    function updateQuantity(productId, delta) {
+        const item = cart.value.find(i => i.id === productId);
+        if (!item) return;
+
+        const nextQuantity = item.quantity + delta;
+
+        // 1. Якщо зменшили до 0 або менше — видаляємо товар із кошика
+        if (nextQuantity <= 0) {
+            removeFromCart(productId);
+            return;
+        }
+
+        // 2. Якщо намагаються додати більше, ніж є на складі (item.stock) — блокуємо
+        if (item.stock !== undefined && nextQuantity > item.stock) {
+            return;
+        }
+
+        item.quantity = nextQuantity;
     }
     const totalCartItems = computed(() => {
         return cart.value.reduce((sum, item) => sum + item.quantity, 0);
@@ -36,15 +67,7 @@ export const useShopStore = defineStore('shop', () => {
     function removeFromCart(productId) {
         cart.value = cart.value.filter(item => item.id !== productId);
     }
-    function updateQuantity(productId, delta) {
-        const item = cart.value.find(i => i.id === productId);
-        if (item) {
-            item.quantity += delta;
-            if (item.quantity <= 0) {
-                removeFromCart(productId);
-            }
-        }
-    }
+
     function clearViewed() {
         viewedProducts.value = [];
         localStorage.removeItem('viewed');
@@ -57,11 +80,13 @@ export const useShopStore = defineStore('shop', () => {
     }
 
     const addViewed = (product) => {
-        if (!viewedProducts.value.some(p => p.id === product.id)) {
-            viewedProducts.value.unshift(product)
-            if (viewedProducts.value.length > 15) viewedProducts.value.pop() // Храним только последние 5
+        if (!product?.id) return;
+        viewedProducts.value = viewedProducts.value.filter(p => p.id !== product.id);
+        viewedProducts.value.unshift(product);
+        if (viewedProducts.value.length > 15) {
+            viewedProducts.value.pop();
         }
-    }
+    };
     async function fetchProducts (params) {
         products.value = await shopService.fetchProducts(params)
     }
@@ -73,23 +98,42 @@ export const useShopStore = defineStore('shop', () => {
         }
     }
 
-    async function createCheckoutSession(params) { // 1
+    async function createCheckoutSession(params) {
         const response = await shopService.createCheckoutSession(params)
         if (response.status === 200) {
             stripeUrl.value = response.data.url
-            sessionStorage.removeItem('checkout_steps') // Чистим сессию
-            cart.value = [] // Очищаем корзину
         }
     }
 
     async function getSessionStatus(sessionId) {
         const response = await shopService.getSessionStatus(sessionId)
-        console.log(response)
-        if (response.status === 'complete') {
-            alert('Оплата успешна! Заказ # '+ response.order_id + ' на сумму: ' + response.amount + '$')
-        }
+        // if (response.status === 'complete') {
+            // можна прибрати
+            // alert('Оплата успешна! Заказ # '+ response.order_id + ' на сумму: ' + response.amount + '$')
+        // }
         data.value = response;
     }
 
-    return { cart, clearViewed, removeFromCart, updateQuantity, getSessionStatus, data, fetchProduct,isCartModalOpen, totalCartItems, favorites, viewedProducts, addToCart, toggleFavorite, addViewed, fetchProducts, products,createCheckoutSession, stripeUrl, product }
+    return {
+        cart,
+        clearViewed,
+        removeFromCart,
+        updateQuantity,
+        getSessionStatus,
+        data,
+        fetchProduct,
+        isCartModalOpen,
+        totalCartItems,
+        favorites,
+        viewedProducts,
+        addToCart,
+        toggleFavorite,
+        addViewed,
+        fetchProducts,
+        products,
+        createCheckoutSession,
+        stripeUrl,
+        product,
+        clearCart,
+    }
 })

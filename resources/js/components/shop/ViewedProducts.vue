@@ -90,7 +90,7 @@ watch(
         </div>
 
         <!-- Горизонтальна стрічка карток -->
-        <div ref="scrollContainer" class="horizontal-scroll-list" @scroll="checkScroll">
+        <div ref="scrollContainer" class="horizontal-scroll-list flex overflow-x-auto " @scroll="checkScroll">
             <div
                 v-for="product in store.viewedProducts"
                 :key="product.id"

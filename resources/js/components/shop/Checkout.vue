@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { useShopStore } from '/resources/js/stores/shopStore'
-import { useAuthStore} from "../../stores/authStore.js";
+import { useAuthStore } from "../../stores/authStore.js";
 
 const store = useShopStore();
 const authStore = useAuthStore();
@@ -124,6 +124,7 @@ const submitOrder = async () => {
                         <div class="item-details">
                             <h3 class="item-name">{{ item.name }}</h3>
                             <span class="item-unit-price">{{ item.price }} ₴ / шт.</span>
+                            {{item.stock}} сток
                         </div>
 
                         <!-- Зміна кількості (+ / -) -->
@@ -139,6 +140,8 @@ const submitOrder = async () => {
                             <button
                                 class="btn-qty"
                                 @click.stop.prevent="increaseQuantity(item)"
+                                :disabled="item.stock !== undefined && item.quantity >= item.stock"
+                                :title="item.quantity >= item.stock ? 'Більше немає в наявності' : 'Додати ще 1'"
                             >
                                 +
                             </button>
@@ -229,11 +232,9 @@ const submitOrder = async () => {
 <style scoped>
 /* Главный контейнер */
 .checkout-container {
-    /*max-width: 550px;*/
     max-width: 700px;
     margin: 40px auto;
     padding: 0 20px;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     color: #2d3748;
 }
 

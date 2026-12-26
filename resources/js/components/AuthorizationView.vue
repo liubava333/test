@@ -1,5 +1,5 @@
 <script setup>
-import { reactive, watch, ref } from 'vue';
+import { reactive, watch } from 'vue';
 import { useAuthStore } from '../stores/authStore';
 import { useRouter } from 'vue-router';
 

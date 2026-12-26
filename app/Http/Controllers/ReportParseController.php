@@ -12,7 +12,6 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ReportParseController extends Controller
 {
-
     public function checkParseStatus($id)
     {
         $report = Report::find($id);
@@ -37,30 +36,23 @@ class ReportParseController extends Controller
     }
 
     public function parseData(Request $request) {
-        // Валидируем, что файл действительно загружен
+        Log::info('kjdkjds');
         $request->validate([
             'uploaded_file' => 'required|file|mimes:csv,json|max:10240', // макс 10мб
         ]);
 
-        if ($request->hasFile('uploaded_file')) {
-            $file = $request->file('uploaded_file');
+        $file = $request->file('uploaded_file');
 
-            // Сохраняем файл локально в storage. Laravel сгенерирует уникальное имя
-            $filePath = $file->store('uploads');
-            // Создаем запись отчета
-            $report = Report::create([
-                'status' => 'processing',
-                'progress' => 0
-            ]);
+        // Сохраняем файл локально в storage. Laravel сгенерирует уникальное имя
+        $filePath = $file->store('uploads');
+        // Создаем запись отчета
+        $report = Report::create([
+            'status' => 'processing',
+            'progress' => 0
+        ]);
 
-            // Создаем объект через конструктор и задаем соединение напрямую
-            $job = (new ParseReportJob($report, $filePath))->onConnection('database');
+        ParseReportJob::dispatch($report, $filePath);
 
-            // Отправляем в очередь через глобальный хелпер dispatch()
-            dispatch($job);
-            return response()->json(['report_id' => $report->id], 202);
-        }
-
-        return response()->json(['error' => 'Файл не загружен'], 400);
+        return response()->json(['report_id' => $report->id], 202);
     }
 }

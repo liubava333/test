@@ -26,6 +26,7 @@ const handleToggle = () => {
         :class="{ active: isFavorite }"
         @click.prevent.stop="handleToggle"
         :title="isFavorite ? 'Видалити з обраного' : 'В обране'"
+        :aria-label="isFavorite ? 'Видалити з обраного' : 'В обране'"
     >
         {{ isFavorite ? '❤️' : '🤍' }}
     </button>

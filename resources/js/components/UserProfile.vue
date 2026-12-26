@@ -1,3 +1,13 @@
+<script setup>
+import { useRouter } from 'vue-router';
+import { useAuthStore } from "../stores/authStore.js";
+
+const router = useRouter();
+const authStore = useAuthStore();
+const goBack = () => {
+    router.push('/');
+};
+</script>
 <template>
     <div class="p-6 max-w-md mx-auto bg-white rounded-xl shadow-md space-y-4 mt-10">
         <h1 class="text-2xl font-bold text-gray-800">Личный кабинет</h1>
@@ -24,13 +34,4 @@
     </div>
 </template>
 
-<script setup>
-import { useRouter } from 'vue-router';
-import {useAuthStore} from "../stores/authStore.js";
 
-const router = useRouter();
-const authStore = useAuthStore();
-const goBack = () => {
-    router.push('/'); // Возврат на главную страницу
-};
-</script>

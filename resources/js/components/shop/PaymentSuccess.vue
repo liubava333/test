@@ -1,46 +1,3 @@
-<template>
-    <template>
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            Статус оплаты
-        </h2>
-    </template>
-    <div class="success-container">
-        <!-- Loading State -->
-        <div v-if="loading" class="card loading-card">
-            <div class="spinner"></div>
-            <p>Verifying your payment, please wait...</p>
-        </div>
-
-        <!-- Error State -->
-        <div v-else-if="error" class="card error-card">
-            <div class="icon error-icon">✕</div>
-            <h2>Verification Failed</h2>
-            <p>{{ error }}</p>
-            <a href="/checkout" class="btn btn-secondary">Return to Checkout</a>
-        </div>
-
-        <!-- Success State -->
-        <div v-else class="card success-card">
-            <div class="icon success-icon">✓</div>
-            <h2>Payment Successful!</h2>
-            <p class="thank-you">Thank you for your purchase.</p>
-
-            <div class="details" v-if="session">
-                <div class="detail-row">
-                    <span>Amount Paid:</span>
-                    <strong>${{ session.amount.toFixed(2) }}</strong>
-                </div>
-                <div class="detail-row" v-if="session.customer_email">
-                    <span>Receipt sent to: </span>
-                    <p><strong>{{ session.customer_email }}</strong></p>
-                </div>
-            </div>
-
-            <a href="/" class="btn btn-primary">На головну сторінку</a>
-        </div>
-    </div>
-</template>
-
 <script setup>
 import {ref, onMounted} from 'vue';
 import { useShopStore } from '/resources/js/stores/shopStore'
@@ -63,20 +20,13 @@ onMounted(async () => {
 
     try {
         const response = await store.getSessionStatus(sessionId);
-        console.log('GET from getSessionStatus')
-        console.log(store.data)
-        // console.log('Page PaymentSuccess')
-        //
-        // // const tabs = await response.json();
-        // console.log(store.tabs)
-        // console.log(store.tabs.payment_status)
-        // console.log(store.tabs.response)
-        // if (!store.tabs.response.ok) throw new Error(tabs.error || 'Failed to verify payment');
 
         // Double check that the payment state is actually paid
-        if (store.data.payment_status === 'paid' || store.data.status === 'complete') {
-            console.log('yes')
+        if (store.data?.payment_status === 'paid' || store.data?.status === 'complete') {
             session.value = store.data;
+            // Очищаємо кошик і дані кроків ТІЛЬКИ коли Stripe підтвердив оплату
+            store.clearCart();
+            sessionStorage.removeItem('checkout_steps');
         } else {
             error.value = "Your payment status is incomplete.";
         }
@@ -87,6 +37,49 @@ onMounted(async () => {
     }
 });
 </script>
+<template>
+    <div class="max-w-7xl mx-auto px-4 pt-6">
+        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+            Статус оплати
+        </h2>
+    </div>
+
+    <div class="success-container">
+        <!-- Стан завантаження -->
+        <div v-if="loading" class="card loading-card">
+            <div class="spinner"></div>
+            <p>Перевіряємо ваш платіж, зачекайте...</p>
+        </div>
+
+        <!-- Стан помилки -->
+        <div v-else-if="error" class="card error-card">
+            <div class="icon error-icon">✕</div>
+            <h2>Помилка перевірки платежу</h2>
+            <p>{{ error }}</p>
+            <router-link to="/checkout" class="btn btn-secondary">Повернутися до оформлення</router-link>
+        </div>
+
+        <!-- Успішна оплата -->
+        <div v-else class="card success-card">
+            <div class="icon success-icon">✓</div>
+            <h2>Оплата пройшла успішно!</h2>
+            <p class="thank-you">Дякуємо за ваше замовлення.</p>
+
+            <div class="details" v-if="session">
+                <div class="detail-row">
+                    <span>Сплачена сума:</span>
+                    <strong>${{ Number(session.amount || 0).toFixed(2) }}</strong>
+                </div>
+                <div class="detail-row" v-if="session.customer_email">
+                    <span>Чек надіслано на: </span>
+                    <p><strong>{{ session.customer_email }}</strong></p>
+                </div>
+            </div>
+
+            <router-link to="/" class="btn btn-primary">На головну сторінку</router-link>
+        </div>
+    </div>
+</template>
 
 <style scoped>
 .success-container {
@@ -94,7 +87,7 @@ onMounted(async () => {
     justify-content: center;
     align-items: center;
     min-height: 70vh;
-    font-family: sans-serif;
+    /*font-family: sans-serif;*/
     background-color: #f9fafb;
 }
 

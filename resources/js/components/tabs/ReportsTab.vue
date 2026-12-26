@@ -1,7 +1,7 @@
 <script setup>
 import { reactive } from 'vue';
 import { useReportSocket } from '@/composables/useReportSocket';
-import {reportService} from "../../services/reportService.js";
+import { reportService } from "@/services/reportService";
 
 const today = new Date().toISOString().split('T')[0];
 const filters = reactive({
@@ -15,15 +15,19 @@ const { progress: reportProgress, status: fileGenerationStatus, isLoading, error
 const startReportGeneration = async () => {
     try {
         const response = await reportService.reportGenerate(filters);
+        console.log(response)
         const generateReportId = response.data.id;
 
         trackProgress(generateReportId, {
             onCompleted: () => {
-                // window.location.href = `/api/reports/${generateReportId}/download`;
+                console.log(`/api/reports/${generateReportId}/download`)
+                // window.location.href = `/api/reports/${generateReportId}/download`
                 downloadReportFile(generateReportId);
             }
         });
     } catch(error) {
+        console.log('error')
+        console.log(error)
         if (error.response?.status !== 403) {
             errorMessage.value = error.response?.data?.message || 'Не вдалося запустити генерацію звіту.';
         }
@@ -31,8 +35,7 @@ const startReportGeneration = async () => {
 };
 const downloadReportFile = async (reportId) => {
     try {
-        // const response = await api.get(`/reports/${reportId}/download`, {
-        const response = await reportService.download();
+        const response = await reportService.download(reportId);
 
         // Створюємо тимчасове посилання в пам'яті браузера для скачування
         const url = window.URL.createObjectURL(new Blob([response.data]));

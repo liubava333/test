@@ -32,7 +32,6 @@ export function useFileParsing() {
 
         parsedData.value = [];
 
-
         try {
             const response = await reportService.parseData(formData);
             if (response.data && response.data.report_id) {
@@ -45,16 +44,16 @@ export function useFileParsing() {
                 trackProgress(response.data.report_id, {
                     onCompleted: (data) => {
                         parsedData.value = data.parsed_data || [];
-
                     },
                 });
             }
         } catch (error) {
             setInitialState('error', 0);
-            errorMessage.value = 'Помилка під час відправки файлу на сервер.';
-            if (error.response?.status !== 403) {
-                errorMessage.value = error.response?.data?.message || 'Помилка під час відправки файлу на сервер.';
+            if (error.response?.status === 403) {
+                errorMessage.value = ''; // Toast уже показав перехоплювач Axios
+                return;
             }
+            errorMessage.value = error.response?.data?.message || 'Помилка під час відправки файлу на сервер.';
         }
     };
 

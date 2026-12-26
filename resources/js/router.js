@@ -5,9 +5,8 @@ const routes = [
     {
         path: '/',
         name: 'home',
-        // component: () => import('./components/tabs/ReportsTab.vue'),
         component: () => import('./components/shop/Catalog.vue'),
-        meta: { requiresAuth: true }
+        meta: { requiresAuth: false }
     },
     {
         path: '/auth',
@@ -24,31 +23,26 @@ const routes = [
         path: '/data-hub',
         name: 'data-hub',
         component: () => import('./components/tabs/DataHub.vue'),
-        meta: { requiresAuth: true }
     },
     {
         path: '/checkout',
         name: 'checkout',
         component: () => import('./components/shop/Checkout.vue'),
-        meta: { requiresAuth: true }
     },
     {
         path: '/success',
         name: 'payment.success',
         component: () => import('./components/shop/PaymentSuccess.vue'),
-        meta: { requiresAuth: true }
     },
     {
         path: '/cancel',
         name: 'payment.cancel',
         component: () => import('./components/shop/PaymentCancel.vue'),
-        meta: { requiresAuth: true }
     },
     {
         path: '/favorites',
         name: 'favorites',
         component: () => import('./components/shop/FavoritesPage.vue'),
-        meta: { requiresAuth: true }
     },
     { path: '/product/:id',
         name: 'product',

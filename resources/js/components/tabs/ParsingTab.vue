@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from "vue";
-import { useFileParsing } from '@/composables/useFileParsing.js';
+import { useFileParsing } from '@/composables/useFileParsing';
 
 const {
     parsedData,
@@ -16,19 +16,39 @@ const fileInput = ref(null); // щоб очищать поле после усп
 const selectedFile = ref(null);
 const fileExtension = ref(null);
 
-const handleUploadFile = async (event) => {
+const handleUploadFile = (event) => {
     const file = event.target.files[0];
     if (!file) return;
-    fileParsingStatus.value = ''
-    selectedFile.value = file;
+
+    // 1. Спочатку визначаємо розширення нового файлу
+    const ext = file.name.includes('.')
+        ? file.name.split('.').pop().toLowerCase()
+        : '';
+
+    // 2. Перевіряємо розширення вже для нового файлу
+    if (!['csv', 'json'].includes(ext)) {
+        errorMessage.value = 'Невірний формат файлу. Оберіть файл .csv або .json.';
+        selectedFile.value = null;
+        fileExtension.value = null;
+        if (fileInput.value) fileInput.value.value = '';
+        return;
+    }
+
+    // 3. Якщо формат вірний — скидаємо попередні стани та зберігаємо файл
+    fileParsingStatus.value = '';
+    errorMessage.value = '';
+    parsedData.value = [];
     progress.value = 0;
-    fileExtension.value = file.name.split('.').pop().toLowerCase();
-}
+
+    selectedFile.value = file;
+    fileExtension.value = ext;
+};
 const uploadFile = async () => {
     if (!selectedFile.value) return;
 
-    await startFileUpload(selectedFile.value); // Викликаємо метод із хука(чи являється це хуком?)
-    selectedFile.value = null; // Очищаємо інпут після успішної відправки:
+    await startFileUpload(selectedFile.value); // Викликаємо метод із composable (useFileParsing)
+    selectedFile.value = null;
+    // Очищаємо видимий інпут після відправки файлу на сервер
     if (fileInput.value) fileInput.value.value = '';
 }
 
@@ -71,14 +91,21 @@ const getDynamicHeaders = (obj) => {
                     <span class="font-sans text-gray-600">— оновлення прогресу в реальному часі</span>
                 </div>
             </div>
+
+            <div class="mt-3 pt-3 border-t border-amber-200/80 flex flex-wrap items-center gap-2 text-xs text-amber-900">
+                <span>🔐 Для парсингу файлу необхідно увійти як адміністратор:</span>
+                <code class="font-mono bg-white/80 px-2 py-0.5 rounded border border-amber-200 text-gray-700">login: admin</code>
+                <code class="font-mono bg-white/80 px-2 py-0.5 rounded border border-amber-200 text-gray-700">pass: 123456</code>
+            </div>
         </div>
         <div class="form flex-1 flex flex-col justify-center gap-3  w-full max-w-md mx-auto ">
             <div class="flex flex-col space-y-2">
-                <label class="text-sm font-medium text-gray-700">Выберите файл с компьютера (XLSX, CSV, JSON):</label>
+                <label class="text-sm font-medium text-gray-700">Выберите файл с компьютера (CSV, JSON):</label>
                 <input
                     type="file"
+                    ref="fileInput"
                     @change="handleUploadFile"
-                    accept=".csv, .json, .xlsx, .xls"
+                    accept=".csv, .json"
                     class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
                 />
             </div>
@@ -91,8 +118,7 @@ const getDynamicHeaders = (obj) => {
                 type="button"
                 @click="uploadFile"
                 :disabled="fileParsingStatus === 'processing' || !selectedFile "
-                class="w-full px-4 py-2 bg-blue-600 text-white rounded disabled:bg-gray-400 font-medium"
-            >
+                class="w-full px-4 py-2 bg-blue-600 text-white rounded disabled:bg-gray-400 font-medium">
                 {{ fileParsingStatus === 'processing'
                 ? 'Парсинг файла...'
                 : 'Загрузить и распарсить'
@@ -229,8 +255,6 @@ const getDynamicHeaders = (obj) => {
                     </tr>
                     </tbody>
                 </table>
-
-
             </div>
         </div>
     </div>

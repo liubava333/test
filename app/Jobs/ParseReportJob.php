@@ -29,15 +29,12 @@ class ParseReportJob implements ShouldQueue
             if (!Storage::exists($this->filePath)) {
                 throw new RuntimeException("Файл не знайдено: {$this->filePath}");
             }
-
             $extension = pathinfo($this->filePath, PATHINFO_EXTENSION);
             $absolutePath = Storage::path($this->filePath);
 
-            // === ЭТАП 1: ПАРСИНГ (Без жодного if!) ===
             $parser = $parserFactory->make($extension);
             $dataArray = $parser->parse($absolutePath);
 
-            // === ЭТАП 2: ОБЩАЯ ЛОГИКА ОБРАБОТКИ ===
             $totalRows = count($dataArray);
             $dummyParsedItems = [];
             $i = 0;
@@ -46,7 +43,6 @@ class ParseReportJob implements ShouldQueue
 
             foreach ($dataArray as $key => $item) {
                 $i++;
-
                 if (count($dummyParsedItems) < 10) {
                     $dummyParsedItems[] = [
                         // Якщо ключ числовий (як у CSV), ставимо порядковий номер $i
@@ -62,12 +58,16 @@ class ParseReportJob implements ShouldQueue
                         $isFinal = ($i === $totalRows);
                         $status = $isFinal ? 'completed' : 'processing';
 
-                        $this->report->update([
+                        $updateData = [
                             'progress' => $currentProgress,
-                            'status' => $status,
-                            'parsed_data' => $isFinal ? $dummyParsedItems : $this->report->parsed_data
-                        ]);
+                            'status'   => $status,
+                        ];
 
+                        if ($isFinal) {
+                            $updateData['parsed_data'] = $dummyParsedItems;
+                        }
+
+                        $this->report->update($updateData);
                         $lastLoggedProgress = $currentProgress;
                         event(new ReportStatusUpdated(
                             $this->report->id,
@@ -92,9 +92,9 @@ class ParseReportJob implements ShouldQueue
             ]);
 
             throw $e;
+
         } finally {
             // Блок finally виконається завжди: і при успіху, і при помилці
-            // Більше не треба дублювати Storage::delete() в кожному if
             if (Storage::exists($this->filePath)) {
                 Storage::delete($this->filePath);
             }

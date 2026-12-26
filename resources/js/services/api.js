@@ -10,14 +10,31 @@ const api = axios.create({
     }
 });
 
+// Допоміжна функція для отримання або створення guest_token
+function getOrCreateGuestToken() {
+    let guestToken = localStorage.getItem('guest_token');
+    if (!guestToken) {
+        guestToken = crypto.randomUUID();
+        localStorage.setItem('guest_token', guestToken);
+    }
+    return guestToken;
+}
 // 1-й перехватчик: Добавляет токен к каждому запросу
-
 api.interceptors.request.use((config) => {
     const token = localStorage.getItem('auth_token');
     if (token) {
+        // Юзер залогінений — відправляємо звичайний токен
         config.headers.Authorization = `Bearer ${token}`;
+    } else {
+        // Юзер гість — відправляємо guest_token
+        config.headers['X-Guest-Token'] = getOrCreateGuestToken();
     }
     config.headers.Accept = 'application/json';
+    // Якщо відправляємо файл (FormData) — дозволяємо браузеру самому поставити multipart із boundary
+    if (config.data instanceof FormData) {
+        delete config.headers['Content-Type'];
+    }
+
     return config;
 });
 

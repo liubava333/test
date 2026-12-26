@@ -14,11 +14,13 @@ class CsvParser implements FileParserInterface
 
         $dataArray = [];
         // Пропускаємо заголовки
-        fgetcsv($handle, 1000, ",");
+        fgetcsv($handle, null, ',');
 
-        while (($rowColumns = fgetcsv($handle, 1000, ",")) !== false) {
+        // Читаємо рядки будь-якої довжини (передаємо null замість 1000)
+        while (($rowColumns = fgetcsv($handle, null, ',')) !== false) {
             $dataArray[] = $rowColumns;
         }
+
         fclose($handle);
 
         return $dataArray;

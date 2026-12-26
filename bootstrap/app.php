@@ -35,8 +35,13 @@ return Application::configure(basePath: dirname(__DIR__))
         // 2. Ваш попередній обробник для 403 (Gates / Policies)
         $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException $e, Request $request) {
             if ($request->is('api/*') || $request->expectsJson()) {
+                $message = $e->getMessage();
+                if (empty($message) || $message === 'This action is unauthorized.') {
+                    $message = 'У вас немає прав для виконання цієї дії. Зверніться до адміністратора.';
+                }
+
                 return response()->json([
-                    'message' => 'У вас немає прав для виконання цієї дії. Зверніться до адміністратора.',
+                    'message' => $message,
                 ], 403);
             }
         });

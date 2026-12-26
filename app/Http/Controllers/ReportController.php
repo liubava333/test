@@ -1,6 +1,7 @@
 <?php
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ReportRequest;
 use Illuminate\Http\Request;
 use App\Models\Report;
 use App\Jobs\CreateReportJob;
@@ -11,28 +12,18 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ReportController extends Controller
 {
-    // Запуск генерации
-    public function generate(Request $request): JsonResponse
+    public function generate(ReportRequest $request): JsonResponse
     {
-        $request->validate([
-            'start_date' => 'required|date',
-            'end_date' => 'required|date',
-            'status' => 'nullable|string',
-        ]);
-
-        // Создаем запись в вашей текущей таблице отчетов
         $report = Report::create([
             'status' => 'pending',
             'type' => 'export'
         ]);
 
-        // Передаем модель и фильтры в Job
-        CreateReportJob::dispatch($report, $request->all());
+        CreateReportJob::dispatch($report, $request->validated());
 
-        return response()->json($report); // Возвращаем созданный репорт с ID
+        return response()->json($report);
     }
 
-    // Скачивание готового файла после завершения
     public function download(int $id): BinaryFileResponse
     {
         $report = Report::findOrFail($id);

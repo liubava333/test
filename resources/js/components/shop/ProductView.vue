@@ -1,22 +1,17 @@
 <script setup>
-import { ref, computed, watch, reactive, provide, toRefs } from 'vue';
+import { ref, watch} from 'vue';
 import { useRoute } from 'vue-router';
 import { useShopStore } from '@/stores/shopStore';
 import ViewedProducts from "./ViewedProducts.vue";
 import FavoriteButton from '@/components/shop/FavoriteButton.vue';
+import { useToast } from '@/composables/useToast';
 
-const state = reactive({count:0})
-// let {count} =state
-// count = 1;
-
-
-const {count } = toRefs(state)
-console.log(count)
 const route = useRoute();
 const store = useShopStore();
 const isLoading = ref(true);
 const errorMessage = ref('');
 const selectedQuantity = ref(1);
+const { showToast } = useToast();
 
 const fetchProduct = async (id) => {
     isLoading.value = true;
@@ -58,35 +53,12 @@ const decreaseQty = () => {
     }
 };
 const handleAddToCart = () => {
-    if (!store.product) return;
+    if (!store.product?.id) return;
     store.addToCart(store.product, selectedQuantity.value);
-    alert(`Додано "${store.product.name}" (${selectedQuantity.value} шт.) у кошик!`);
+    showToast(`Додано "${store.product.name}" (${selectedQuantity.value} шт.) у кошик!`, 'success');
 };
-
-// Перевірка та перемикання "Обраного" (localStorage)
-// const favorites = ref(JSON.parse(localStorage.getItem('favorites') || '[]'));
-
-const isFavorite = computed(() => { // Vue відстежує всі реактивні змінні всередині computed і перераховує
-    // результат лише тоді, коли одна з них змінюється
-    console.log('isFavorite: ')
-    console.log(store.product ? store.favorites.some(item => item.id === store.product.id) : false)
-    return store.product ? store.favorites.some(item => item.id === store.product.id) : false;
-});
-
-const toggleFavorite = () => {
-    if (!store.product) return;
-
-    if (isFavorite.value) {
-        store.favorites = store.favorites.filter(item => item.id !== store.product.id);
-    } else {
-        store.toggleFavorite(store.product);
-    }
-    localStorage.setItem('favorites', JSON.stringify(store.favorites));
-};
-
 </script>
 <template>
-<!--    <ChildComponent/>-->
     <div class="product-page">
         <!-- Кнопка повернення назад -->
         <div class="breadcrumbs">
@@ -138,13 +110,15 @@ const toggleFavorite = () => {
                 <p class="product-description">
                     {{ store.product.description || 'Якісний товар з офіційною гарантією та швидкою доставкою по Україні.' }}
                 </p>
-
                 <!-- Вибір кількості та кнопки дій -->
                 <div v-if="store.product.quantity > 0" class="actions-block">
                     <div class="quantity-selector">
                         <button @click="decreaseQty" :disabled="selectedQuantity <= 1">−</button>
                         <span>{{ selectedQuantity }}</span>
-                        <button @click="increaseQty" :disabled="selectedQuantity >= store.product.quantity">+</button>
+                        <button @click="increaseQty"
+                                :disabled="store.product.stock !== undefined && selectedQuantity >= store.product.stock"
+                                :title="selectedQuantity >= store.product.stock ? 'Більше немає в наявності' : 'Додати ще 1'"
+                        >+</button>
                     </div>
 
                     <button class="btn-primary btn-buy" @click="handleAddToCart">
@@ -160,8 +134,6 @@ const toggleFavorite = () => {
             </div>
         </div>
         <ViewedProducts></ViewedProducts>
-
-
     </div>
 </template>
 

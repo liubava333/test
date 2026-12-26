@@ -1,31 +1,42 @@
 <script setup>
 import { ref, onMounted } from 'vue';
-// Якщо ви зберігаєте обране в Pinia store, розкоментуйте рядок нижче:
 import { useShopStore } from '@/stores/shopStore';
+import { useToast } from '@/composables/useToast';
+
 const store = useShopStore();
-
-// Локальний стан для прикладу (або беріть напряму зі store.favorites)
 const favorites = ref([]);
+const { showToast } = useToast();
 
-// Завантаження списку при відкритті сторінки (наприклад, з localStorage або API)
+const removeFromFavorites = (productId) => {
+    favorites.value = favorites.value.filter(item => item.id !== productId);
+    localStorage.setItem('favorites', JSON.stringify(favorites.value));
+};
+const isInCart = (productId) => {
+    return store.cart.some(item => item.id === productId);
+};
+
+const moveToCart = (product, qty = 1) => {
+    if (isInCart(product.id)) {
+        store.removeFromCart(product.id);
+        showToast(
+            { before: 'Товар ', bold: `"${product.name}"`, after: ' видалено з кошику!' },
+            'info'
+        );
+    } else {
+        store.addToCart(product, qty);
+        showToast(
+            { before: 'Товар ', bold: `"${product.name}"`, after: ' додано в кошик!' },
+            'success'
+        );
+    }
+};
+
 onMounted(() => {
     const saved = localStorage.getItem('favorites');
     if (saved) {
         favorites.value = JSON.parse(saved);
     }
 });
-
-// Видалення товару зі списку обраних
-const removeFromFavorites = (productId) => {
-    favorites.value = favorites.value.filter(item => item.id !== productId);
-    localStorage.setItem('favorites', JSON.stringify(favorites.value));
-};
-
-// Додавання в кошик
-const moveToCart = (product, quantity) => {
-    store.addToCart(product, quantity);
-    alert(`Товар "${product.name}" додано в кошик!`);
-};
 </script>
 <template>
     <div class="wishlist-page">
@@ -59,28 +70,41 @@ const moveToCart = (product, quantity) => {
                 </button>
 
                 <!-- Картинка товару -->
-                <div class="image-wrapper">
+                <router-link :to="`/product/${product.id}`">
+                    <div class="image-wrapper">
                     <img
                         :src="product.image || 'https://picsum.photos'"
                         :alt="product.name"
                         class="product-image"
                     />
                 </div>
+                </router-link>
 
                 <!-- Інформація про товар -->
                 <div class="product-info">
                     <span class="product-category">{{ product.category }}</span>
-                    <h3 class="product-title">{{ product.name }}</h3>
+                    <router-link :to="`/product/${product.id}`"><h3 class="product-title">{{ product.name }}</h3></router-link>
                     <p class="product-price">{{ product.price }} ₴</p>
-
                     <button
+                        type="button"
                         class="btn-primary btn-cart"
+                        :class="{ 'btn-in-cart': isInCart(product.id) }"
                         @click="moveToCart(product, 1)"
-                        :disabled="product.quantity <= 0"
+                        :disabled="product.stock !== undefined && product.quantity >= product.stock || product.quantity <= 0"
+                        :title="product.quantity >= product.stock ? 'Більше немає в наявності' : 'Додати ще 1'"
                     >
-                        {{ product.quantity > 0 ? 'В кошик' : 'Немає в наявності' }}
+                        <template v-if="product.quantity <= 0">
+                            Немає в наявності
+                        </template>
+                        <template v-else-if="isInCart(product.id)">
+                            Вже в кошику
+                        </template>
+                        <template v-else>
+                            В кошик
+                        </template>
                     </button>
                 </div>
+
             </div>
         </div>
     </div>
@@ -130,13 +154,13 @@ const moveToCart = (product, quantity) => {
     margin-bottom: 12px;
 }
 
-/* Адаптивна сітка карток */
 .products-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    /* Автоматично ставить картки в рядок (мінімум 250px на картку) і переносить на новий рядок */
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
     gap: 24px;
+    width: 100%;
 }
-
 .product-card {
     position: relative;
     background: #ffffff;
@@ -255,5 +279,15 @@ const moveToCart = (product, quantity) => {
 
 .btn-cart {
     width: 100%;
+}
+.btn-in-cart {
+    background-color: #9ca3af; /* Сірий колір (Tailwind gray-400) */
+    border-color: #9ca3af;
+    color: #ffffff;
+    cursor: pointer;
+}
+
+.btn-in-cart:hover {
+    background-color: #9ca3af;
 }
 </style>

@@ -66,11 +66,11 @@ class DatabaseSeeder extends Seeder
                     . ' ' . fake()->randomElement($config['nouns'])
                     . ' ' . fake()->bothify('??-###');
 
-//                Product::factory()->create([
-//                    'name'     => $name,
-//                    'category' => $ukrCategory,
-//                    'image'    => $photo,
-//                ]);
+                Product::factory()->create([
+                    'name'     => $name,
+                    'category' => $ukrCategory,
+                    'image'    => $photo,
+                ]);
             }
         }
     }

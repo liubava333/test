@@ -5,15 +5,13 @@ export const reportService = {
     },
     async parseData(formData) {
         return await api.post('/parseData', formData, {
-            headers: {
-                'Content-Type': 'multipart/form-data'
-            }
+            headers: {'Content-Type': 'multipart/form-data'}
         });
     },
     async fetchOrders(params) {
         return await api.get('/orders', {params});
     },
-    async download() {
+    async download(reportId) {
         return await api.get(`/reports/${reportId}/download`, {
             responseType: 'blob', // Обов'язково для скачування файлів (CSV / Excel / PDF)
         });
@@ -22,16 +20,16 @@ export const reportService = {
         return await api.get('/images');
     },
     async uploadImages(formData) {
-        return await api.post('/upload-images', formData,{
-            headers: { 'Content-Type': 'multipart/form-data' }
-        });
+        return await api.post('/upload-images', formData);
     },
     async deleteImage(id) {
         return await api.delete(`/images/${id}`);
     },
     async saveEditedImage(id, formData) {
-        return await api.put(`/images/${id}`, formData, {
+       const resp = await api.post(`/images/${id}`, formData, {
             headers: { 'Content-Type': 'multipart/form-data' }
         });
+        console.log(resp)
+        return resp;
     }
 }

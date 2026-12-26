@@ -1,6 +1,6 @@
 <script setup>
 import { ref, reactive, onMounted, watch, onUnmounted } from 'vue';
-import { reportService } from "@/services/reportService.js";
+import { reportService } from "@/services/reportService";
 import debounce from 'lodash-es/debounce'
 
 const orders = ref([]);
@@ -27,25 +27,21 @@ const fetchOrders = async () => {
 
         orders.value = response?.data?.data;
         pagination.value = {
-            // current_page: response?.data?.current_page,
-            last_page: response?.data?.last_page
+            last_page: response?.data?.last_page || 1,
         };
     } catch (error) {
         console.error("Ошибка при загрузке заказов:", error);
     }
 };
-// Логика сортировки
+
 const sortBy = (field) => {
     if (filters.sort_by === field) {
-        // Переключаем направление, если кликнули на то же поле
         filters.sort_order = filters.sort_order === 'asc' ? 'desc' : 'asc';
     } else {
-        // Если новое поле — ставим по умолчанию asc
         filters.sort_by = field;
         filters.sort_order = 'asc';
     }
-    filters.page = 1; // Сбрасываем на первую страницу при смене сортировки
-    fetchOrders();
+    filters.page = 1;
 };
 
 // Иконки сортировки
@@ -54,10 +50,9 @@ const renderSortIcon = (field) => {
     return filters.sort_order === 'asc' ? '🔼' : '🔽';
 };
 
-// Смена страницы
 const changePage = (page) => {
+    if (page < 1 || page > pagination.value.last_page) return;
     filters.page = page;
-    fetchOrders();
 };
 // 3. Следим за изменением переменной поиска
 watch(searchInput, (newValue) => {
@@ -126,14 +121,14 @@ onUnmounted(() => {
         <div class="mt-4 flex gap-2">
             <button
                 :disabled="filters.page === 1"
-                @click="changePage(filters.page--)"
+                @click="changePage(filters.page - 1)"
                 class="px-4 py-2 bg-blue-500 text-white rounded disabled:bg-gray-300"
             >
                 Назад
             </button>
             <button
                 :disabled="filters.page === pagination.last_page"
-                @click="changePage(filters.page++)"
+                @click="changePage(filters.page + 1)"
                 class="px-4 py-2 bg-blue-500 text-white rounded disabled:bg-gray-300"
             >
                 Вперед
