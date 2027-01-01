@@ -37,8 +37,7 @@ class ImagePolicy
         }
 
         // 2. Якщо це гість — звіряємо guest_token із заголовка запиту
-        $guestToken = request()->header('X-Guest-Token');
-
+        $guestToken = $this->request->header('X-Guest-Token');
         return !empty($guestToken) && $image->guest_token === $guestToken;
     }
 }
