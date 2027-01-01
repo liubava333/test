@@ -8,6 +8,10 @@ use Illuminate\Auth\Access\Response;
 
 class ImagePolicy
 {
+    public function __construct(
+        private readonly Request $request) 
+    {}
+    
     public function update(?User $user, Image $image): Response
     {
         return $this->isOwner($user, $image)
